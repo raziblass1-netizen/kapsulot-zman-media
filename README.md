@@ -9,3 +9,4 @@
 - `videos.md` – יומן סרטונים (ממתין לאישור / פורסם)
 - `tools/build_video.py` – מרכיב סרטון מכרטיסיות + קריינות: `python3 tools/build_video.py videos/NNN <מספר כרטיסיות> videos/NNN.mp4 videos/NNN/vo` (קבצי 1.wav, 2.wav... מ-Speko audio.synthesize, language "he")
 - `posts/welcome.jpg` – פוסט ברוכים הבאים (מוצמד, פורסם 2026-12-01, לא חלק מספירת הקפסולות)
+- `IDEAS.md` – בנק רעיונות מטורפים לפוסטים ולסרטונים (לבדוק עובדות לפני שימוש)
