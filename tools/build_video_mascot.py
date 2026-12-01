@@ -1,4 +1,4 @@
-"""Build a narrated video where the page's mascot (a cute hourglass, "שעונית") tells the story.
+"""Build a narrated video told by the page's storyteller character: by default "פרופסור קפסולה" (a friendly cartoon teacher; CHARACTER=teacher), or the hourglass mascot "שעונית" (CHARACTER=hourglass).
 
 Usage:
   python3 tools/build_video_mascot.py videos/NNN <num_cards> videos/NNN.mp4 videos/NNN/vo [scenes.json]
@@ -75,6 +75,69 @@ def mascot(d, cx, cy, s, mouth, blink, t):
         x1 = x0 + sx * 55 * s; y1 = y0 - 35 * s - (wave_a * s if sx == 1 else 0)
         d.line((x0, y0, x1, y1), fill=GOLD2, width=max(3, int(8 * s)))
         d.ellipse((x1 - 12 * s, y1 - 12 * s, x1 + 12 * s, y1 + 12 * s), fill=GOLD)
+
+
+SKIN = (246, 205, 170); SKIN2 = (232, 180, 145); HAIR = (92, 58, 38); SWEATER = (52, 84, 140); SHIRT = (250, 246, 236)
+def teacher(d, cx, cy, s, mouth, blink, t):
+    """'פרופסור קפסולה' – a friendly cartoon teacher. cx,cy = center of head; s = scale."""
+    sway = math.sin(t * 1.5) * 4 * s
+    hx, hy = cx + sway, cy
+    # body (sweater) + collar + bow tie + hourglass badge
+    d.rounded_rectangle((cx - 150 * s, cy + 110 * s, cx + 150 * s, cy + 420 * s), radius=90 * s, fill=SWEATER)
+    d.polygon([(cx - 55 * s, cy + 112 * s), (cx + 55 * s, cy + 112 * s), (cx, cy + 190 * s)], fill=SHIRT)
+    d.polygon([(cx - 42 * s, cy + 118 * s), (cx, cy + 140 * s), (cx - 42 * s, cy + 162 * s)], fill=GOLD)
+    d.polygon([(cx + 42 * s, cy + 118 * s), (cx, cy + 140 * s), (cx + 42 * s, cy + 162 * s)], fill=GOLD)
+    d.ellipse((cx - 12 * s, cy + 128 * s, cx + 12 * s, cy + 152 * s), fill=GOLD2)
+    bx, by = cx - 85 * s, cy + 230 * s
+    d.polygon([(bx - 14 * s, by - 22 * s), (bx + 14 * s, by - 22 * s), (bx, by)], fill=GOLD)
+    d.polygon([(bx - 14 * s, by + 22 * s), (bx + 14 * s, by + 22 * s), (bx, by)], fill=GOLD)
+    # neck + head
+    d.rectangle((hx - 32 * s, cy + 70 * s, hx + 32 * s, cy + 120 * s), fill=SKIN2)
+    d.ellipse((hx - 120 * s, hy - 120 * s, hx + 120 * s, hy + 120 * s), fill=SKIN)
+    for sx in (-1, 1):
+        d.ellipse((hx + sx * 118 * s - 22 * s, hy - 10 * s, hx + sx * 118 * s + 22 * s, hy + 40 * s), fill=SKIN2)
+    # hair (curly tufts) + small bald top for "professor" look
+    for dx, dy, r in ((-95, -60, 45), (95, -60, 45), (-70, -100, 40), (70, -100, 40), (-30, -125, 35), (30, -125, 35), (0, -132, 30)):
+        d.ellipse((hx + (dx - r) * s, hy + (dy - r) * s, hx + (dx + r) * s, hy + (dy + r) * s), fill=HAIR)
+    # eyebrows (raise when talking)
+    raise_ = 6 * s * min(1, mouth * 2)
+    for sx in (-1, 1):
+        d.line((hx + sx * 30 * s, hy - 52 * s - raise_, hx + sx * 75 * s, hy - 58 * s - raise_), fill=HAIR, width=int(9 * s))
+    # eyes behind round glasses
+    for sx in (-1, 1):
+        ex, ey = hx + sx * 50 * s, hy - 15 * s
+        if blink:
+            d.line((ex - 14 * s, ey, ex + 14 * s, ey), fill=INK, width=int(5 * s))
+        else:
+            d.ellipse((ex - 14 * s, ey - 16 * s, ex + 14 * s, ey + 16 * s), fill=WHITE)
+            d.ellipse((ex - 8 * s, ey - 8 * s, ex + 8 * s, ey + 10 * s), fill=INK)
+            d.ellipse((ex - 4 * s, ey - 6 * s, ex + 1 * s, ey - 1 * s), fill=WHITE)
+        d.ellipse((ex - 36 * s, ey - 34 * s, ex + 36 * s, ey + 34 * s), outline=GOLD2, width=int(7 * s))
+    d.line((hx - 14 * s, hy - 18 * s, hx + 14 * s, hy - 18 * s), fill=GOLD2, width=int(6 * s))
+    # nose, cheeks, moustache
+    d.ellipse((hx - 13 * s, hy + 8 * s, hx + 13 * s, hy + 34 * s), fill=SKIN2)
+    for sx in (-1, 1):
+        d.ellipse((hx + sx * 78 * s - 16 * s, hy + 28 * s, hx + sx * 78 * s + 16 * s, hy + 46 * s), fill=BLUSH)
+    # mouth
+    my, mw = hy + 62 * s, 34 * s
+    if mouth < 0.08:
+        d.arc((hx - mw, my - 26 * s, hx + mw, my + 14 * s), 20, 160, fill=INK, width=int(7 * s))
+    else:
+        oh = (8 + 34 * min(1.0, mouth)) * s
+        d.chord((hx - mw, my - 10 * s, hx + mw, my + oh), 0, 180, fill=(120, 40, 50))
+        d.ellipse((hx - mw * 0.5, my + oh * 0.35, hx + mw * 0.5, my + oh * 0.95), fill=(235, 110, 120))
+        d.rectangle((hx - mw * 0.7, my - 4 * s, hx + mw * 0.7, my + 4 * s), fill=WHITE)
+    d.ellipse((hx - 40 * s, hy + 38 * s, hx + 0 * s, hy + 54 * s), fill=HAIR)
+    d.ellipse((hx + 0 * s, hy + 38 * s, hx + 40 * s, hy + 54 * s), fill=HAIR)
+    # arm with pointer stick (waves while talking)
+    ang = math.radians(-35 + math.sin(t * 4) * 18 * min(1, mouth * 3))
+    ax, ay = cx + 140 * s, cy + 190 * s
+    hx2, hy2 = ax + 90 * s * math.cos(ang), ay + 90 * s * math.sin(ang)
+    d.line((ax, ay, hx2, hy2), fill=SWEATER, width=int(42 * s))
+    d.ellipse((hx2 - 24 * s, hy2 - 24 * s, hx2 + 24 * s, hy2 + 24 * s), fill=SKIN)
+    d.line((hx2, hy2, hx2 + 170 * s * math.cos(ang - 0.5), hy2 + 170 * s * math.sin(ang - 0.5)), fill=(150, 100, 60), width=int(9 * s))
+    d.ellipse((hx2 + 170 * s * math.cos(ang - 0.5) - 9 * s, hy2 + 170 * s * math.sin(ang - 0.5) - 9 * s,
+               hx2 + 170 * s * math.cos(ang - 0.5) + 9 * s, hy2 + 170 * s * math.sin(ang - 0.5) + 9 * s), fill=GOLD)
 
 def prop(d, name, cx, cy, s, t):
     k = s; b = math.sin(t * 2) * 6 * s
@@ -195,6 +258,8 @@ def prop(d, name, cx, cy, s, t):
             d.line((cx + 110 * k * math.cos(a), cy - 35 * k + 110 * k * math.sin(a), cx + (130 + 20 * glow) * k * math.cos(a), cy - 35 * k + (130 + 20 * glow) * k * math.sin(a)), fill=SAND, width=int(6 * k))
 
 def main():
+    global CHAR
+    CHAR = os.environ.get("CHARACTER", "teacher")
     d_, n, out, vo = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
     scenes = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {}
     clips = [read_wav(f"{vo}/{i}.wav") for i in range(1, n + 1)]
@@ -231,8 +296,10 @@ def main():
             has_prop = scenes.get(str(k + 1), "none") not in ("none", "", None)
             mx = 320 if has_prop else 540
             blink = (int(t * FPS) % 110) < 4
-            mascot(dr, mx, 1480 + bob, 1.25, float(rms[f]) if starts[k] + LEAD <= t else 0.0, blink, t)
-            if has_prop: prop(dr, scenes.get(str(k + 1)), 770, 1470, 1.15, t)
+            mo = float(rms[f]) if starts[k] + LEAD <= t else 0.0
+            if CHAR == "teacher": teacher(dr, mx - 30, 1390, 0.82, mo, blink, t)
+            else: mascot(dr, mx, 1480 + bob, 1.25, mo, blink, t)
+            if has_prop: prop(dr, scenes.get(str(k + 1)), 790, 1500, 1.05, t)
             return im
         frame = render(i)
         if i + 1 < n and t >= starts[i + 1] - 1e-6:
