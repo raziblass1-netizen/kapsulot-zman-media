@@ -217,3 +217,180 @@ def title(img, text, y, size=96, col=GOLD):
     for dx, dy in ((-4, 0), (4, 0), (0, -4), (0, 4), (3, 3)):
         d.text((W / 2 + dx, y + dy), text, font=f, fill=NAVY, anchor="mm", direction="rtl")
     d.text((W / 2, y), text, font=f, fill=col, anchor="mm", direction="rtl")
+
+# ---------------------------------------------------------------- more props (added for video 004)
+def sea_bg(t, night=False):
+    im = vgrad((120, 190, 235), (200, 228, 245)) if not night else vgrad((12, 18, 45), (40, 50, 95))
+    d = ImageDraw.Draw(im)
+    sea_top = 1060
+    d.rectangle((0, sea_top, W, H), fill=(60, 130, 190))
+    for i in range(14):
+        y = sea_top + 30 + i * 60; off = (t * 40 + i * 37) % 160
+        for x in range(-160, W + 160, 160):
+            d.arc((x + off - 40, y - 12, x + off + 40, y + 12), 200, 340, fill=(170, 215, 240), width=4)
+    return im
+
+def island(d, cx, cy, s=1.0):
+    d.ellipse((cx - 330 * s, cy - 70 * s, cx + 330 * s, cy + 80 * s), fill=(230, 210, 150))
+    d.ellipse((cx - 290 * s, cy - 120 * s, cx + 290 * s, cy + 40 * s), fill=(110, 165, 85))
+    for dx in (-180, -60, 90, 200):
+        d.polygon([(cx + dx * s, cy - 230 * s), (cx + (dx - 45) * s, cy - 90 * s), (cx + (dx + 45) * s, cy - 90 * s)], fill=(50, 115, 70))
+        d.rectangle((cx + (dx - 7) * s, cy - 95 * s, cx + (dx + 7) * s, cy - 70 * s), fill=(110, 75, 45))
+
+def flag(d, x, y, kind, s=1.0, t=0.0):
+    """Pole at x, top at y. kind: 'us' or 'uk' (simplified, cartoon)."""
+    d.line((x, y, x, y + 260 * s), fill=(90, 70, 50), width=int(8 * s))
+    fw, fh = 150 * s, 95 * s
+    wav = lambda u: math.sin(t * 5 + u * 4) * 6 * s * u
+    if kind == "us":
+        for i in range(7):
+            col = (200, 40, 50) if i % 2 == 0 else WHITE
+            y0 = y + i * fh / 7
+            d.polygon([(x, y0), (x + fw, y0 + wav(1)), (x + fw, y0 + fh / 7 + wav(1)), (x, y0 + fh / 7)], fill=col)
+        d.polygon([(x, y), (x + fw * 0.45, y + wav(0.45)), (x + fw * 0.45, y + fh * 0.55 + wav(0.45)), (x, y + fh * 0.55)], fill=(40, 60, 140))
+        for j in range(6):
+            sx, sy = x + 10 * s + (j % 3) * 20 * s, y + 12 * s + (j // 3) * 22 * s
+            d.ellipse((sx - 3 * s, sy - 3 * s, sx + 3 * s, sy + 3 * s), fill=WHITE)
+    else:
+        d.polygon([(x, y), (x + fw, y + wav(1)), (x + fw, y + fh + wav(1)), (x, y + fh)], fill=(30, 50, 130))
+        d.line((x, y, x + fw, y + fh + wav(1)), fill=WHITE, width=int(16 * s)); d.line((x, y + fh, x + fw, y + wav(1)), fill=WHITE, width=int(16 * s))
+        d.line((x, y, x + fw, y + fh + wav(1)), fill=(200, 40, 50), width=int(5 * s)); d.line((x, y + fh, x + fw, y + wav(1)), fill=(200, 40, 50), width=int(5 * s))
+        d.line((x, y + fh / 2, x + fw, y + fh / 2 + wav(1)), fill=WHITE, width=int(22 * s))
+        d.line((x + fw / 2, y + wav(0.5), x + fw / 2, y + fh + wav(0.5)), fill=WHITE, width=int(22 * s))
+        d.line((x, y + fh / 2, x + fw, y + fh / 2 + wav(1)), fill=(200, 40, 50), width=int(10 * s))
+        d.line((x + fw / 2, y + wav(0.5), x + fw / 2, y + fh + wav(0.5)), fill=(200, 40, 50), width=int(10 * s))
+
+def pig(d, x, y, s=1.0, t=0.0, walk=False, munch=False, angel=False, flip=False):
+    """x,y = feet center."""
+    g = -1 if flip else 1
+    bob = math.sin(t * 10) * 4 * s if walk else 0
+    P, P2 = (245, 170, 185), (230, 140, 160)
+    leg = math.sin(t * 10) * 10 * s if walk else 0
+    for i, dx in enumerate((-70, -35, 30, 65)):
+        lo = leg if i % 2 == 0 else -leg
+        d.rounded_rectangle((x + (dx - 11) * s + lo, y - 50 * s, x + (dx + 11) * s + lo, y), radius=int(6 * s), fill=P2)
+    d.ellipse((x - 110 * s, y - 150 * s + bob, x + 100 * s, y - 35 * s + bob), fill=P)
+    hx = x + g * 95 * s; hy = y - 120 * s + bob + (math.sin(t * 12) * 6 * s if munch else 0)
+    d.ellipse((hx - 55 * s, hy - 55 * s, hx + 55 * s, hy + 50 * s), fill=P)
+    d.polygon([(hx - 40 * s, hy - 40 * s), (hx - 20 * s, hy - 85 * s), (hx - 5 * s, hy - 45 * s)], fill=P2)
+    d.polygon([(hx + 5 * s, hy - 45 * s), (hx + 25 * s, hy - 85 * s), (hx + 40 * s, hy - 40 * s)], fill=P2)
+    sx = hx + g * 40 * s
+    d.ellipse((sx - 22 * s, hy - 5 * s, sx + 22 * s, hy + 28 * s), fill=P2)
+    for k in (-8, 8):
+        d.ellipse((sx + k * s - 4 * s, hy + 5 * s, sx + k * s + 4 * s, hy + 16 * s), fill=(170, 90, 110))
+    if angel:
+        for k in (-18, 18):
+            d.arc((hx + k * s - 12 * s, hy - 20 * s, hx + k * s + 12 * s, hy - 4 * s), 200, 340, fill=INK, width=int(4 * s))
+        d.ellipse((hx - 50 * s, hy - 115 * s, hx + 50 * s, hy - 90 * s), outline=(250, 215, 90), width=int(8 * s))
+        for side in (-1, 1):
+            wx = x + side * 20 * s
+            d.ellipse((wx - 60 * s if side < 0 else wx, y - 200 * s + bob, wx if side < 0 else wx + 60 * s, y - 120 * s + bob), fill=WHITE, outline=(220, 220, 230), width=3)
+    else:
+        for k in (-18, 18):
+            d.ellipse((hx + k * s - 7 * s, hy - 20 * s, hx + k * s + 7 * s, hy - 6 * s), fill=INK)
+    # curly tail
+    tx = x - g * 105 * s
+    d.arc((tx - 22 * s, y - 120 * s + bob, tx + 8 * s, y - 90 * s + bob), 0, 300, fill=P2, width=int(6 * s))
+
+def potato(d, x, y, s=1.0):
+    d.ellipse((x - 26 * s, y - 16 * s, x + 26 * s, y + 16 * s), fill=(190, 145, 90), outline=(150, 110, 65), width=2)
+    for dx, dy in ((-8, -4), (6, 5), (12, -6)):
+        d.ellipse((x + dx * s - 2, y + dy * s - 2, x + dx * s + 2, y + dy * s + 2), fill=(120, 85, 50))
+
+def farmer(d, x, y, s=1.0, t=0.0, angry=False):
+    soldier(d, x, y, s, t, arms="point" if angry else "down", face="wow" if angry else "smile", helmet=(205, 170, 90))
+    hy = y - 200 * s
+    d.ellipse((x - 70 * s, hy - 30 * s, x + 70 * s, hy - 10 * s), fill=(205, 170, 90))  # straw hat brim
+    d.rectangle((x - 30 * s, y - 165 * s, x + 30 * s, y - 70 * s), outline=(60, 90, 150), width=int(6 * s))  # overalls straps
+    if angry:
+        for k in (-1, 1):
+            d.line((x + k * 22 * s, hy - 12 * s, x + k * 6 * s, hy - 4 * s), fill=INK, width=int(4 * s))
+        sh = math.sin(t * 25) * 4 * s
+        bubble(d, x + sh, hy - 110 * s, "!!!", s, col=(255, 200, 180))
+
+def warship(d, x, y, s=1.0, t=0.0, flag_kind="uk"):
+    bob = math.sin(t * 2 + x) * 6 * s
+    y = y + bob
+    d.polygon([(x - 230 * s, y - 70 * s), (x + 250 * s, y - 70 * s), (x + 190 * s, y + 10 * s), (x - 190 * s, y + 10 * s)], fill=(60, 60, 70))
+    d.rectangle((x - 200 * s, y - 95 * s, x + 200 * s, y - 70 * s), fill=(90, 90, 100))
+    for i in range(5):
+        d.ellipse((x - 160 * s + i * 75 * s, y - 52 * s, x - 145 * s + i * 75 * s, y - 37 * s), fill=(230, 200, 90))
+    for mx in (-110, 40, 170):
+        d.line((x + mx * s, y - 95 * s, x + mx * s, y - 330 * s), fill=(110, 80, 50), width=int(8 * s))
+        d.polygon([(x + mx * s - 70 * s, y - 300 * s), (x + mx * s + 70 * s, y - 300 * s), (x + mx * s + 60 * s, y - 140 * s), (x + mx * s - 60 * s, y - 140 * s)], fill=(245, 240, 225))
+    flag(d, x - 110 * s, y - 380 * s, flag_kind, 0.45 * s, t)
+
+def admiral(d, x, y, s=1.0, t=0.0):
+    soldier(d, x, y, s, t, arms="point", face="smile", helmet=(30, 40, 90))
+    hy = y - 200 * s
+    d.chord((x - 85 * s, hy - 80 * s, x + 85 * s, hy + 10 * s), 180, 360, fill=(25, 30, 60))  # bicorne
+    d.ellipse((x - 10 * s, hy - 62 * s, x + 10 * s, hy - 42 * s), fill=GOLD)
+    d.rounded_rectangle((x - 34 * s, y - 165 * s, x + 34 * s, y - 62 * s), radius=int(18 * s), fill=(30, 40, 90))
+    for k in (-1, 1):
+        d.rectangle((x + k * 34 * s - 12 * s, y - 165 * s, x + k * 34 * s + 12 * s, y - 155 * s), fill=GOLD)
+    for j in range(3):
+        d.ellipse((x - 5 * s, y - 150 * s + j * 28 * s, x + 5 * s, y - 140 * s + j * 28 * s), fill=GOLD)
+
+def tent(d, x, y, s=1.0, col=(180, 170, 130)):
+    d.polygon([(x - 120 * s, y), (x, y - 160 * s), (x + 120 * s, y)], fill=col, outline=(120, 110, 80), width=4)
+    d.polygon([(x - 25 * s, y), (x, y - 70 * s), (x + 25 * s, y)], fill=(90, 80, 60))
+
+def crown(d, x, y, s=1.0):
+    d.polygon([(x - 100 * s, y + 40 * s), (x - 100 * s, y - 40 * s), (x - 50 * s, y), (x, y - 70 * s), (x + 50 * s, y), (x + 100 * s, y - 40 * s), (x + 100 * s, y + 40 * s)], fill=GOLD, outline=(180, 130, 40), width=4)
+    for dx in (-50, 0, 50):
+        d.ellipse((x + (dx - 10) * s, y + 12 * s, x + (dx + 10) * s, y + 32 * s), fill=(210, 60, 70))
+
+# ---------------------------------------------------------------- generic renderer
+def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.25, TAIL=0.7, X=0.35):
+    """scene_fn(k, local_t, dur, t) -> RGB Image for scene k (1..n). subs: {k: subtitle}. Professor corner with lip-sync."""
+    import subprocess, wave, sys as _s
+    _s.path.insert(0, os.path.join(root, "tools")); import lipsync
+    clips = []
+    for i in range(1, n + 1):
+        with wave.open(f"{D}/vo/{i}.wav") as w:
+            sr = w.getframerate(); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+            if w.getnchannels() > 1: a = a.reshape(-1, w.getnchannels()).mean(1)
+        if sr != 44100: a = np.interp(np.linspace(0, len(a), int(len(a) * 44100 / sr), endpoint=False), np.arange(len(a)), a)
+        clips.append(a.astype(np.float32))
+    durs = [len(c) / 44100 + LEAD + TAIL for c in clips]
+    starts = [0.0]
+    for i in range(1, n): starts.append(starts[-1] + durs[i - 1] - X)
+    total = starts[-1] + durs[-1]
+    audio = np.zeros(int(total * 44100) + 44100, np.float32)
+    for st, c in zip(starts, clips): o = int((st + LEAD) * 44100); audio[o:o + len(c)] += c
+    audio = np.clip(audio[:int(total * 44100)], -1, 1)
+    tmpwav = f"{D}/tmp.wav"
+    with wave.open(tmpwav, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100); w.writeframes((audio * 32767).astype(np.int16).tobytes())
+    nfr = int(total * fps); spf = 44100 / fps
+    rms = np.array([np.sqrt(np.mean(audio[int(i * spf):int((i + 1) * spf)] ** 2)) for i in range(nfr)])
+    rms = rms / np.percentile(rms[rms > 0.005], 85); rms = np.where(rms < 0.12, 0, np.clip(rms, 0, 1.2))
+    mo = np.zeros(nfr); cur = 0
+    for i, x in enumerate(rms): cur += (x - cur) * (0.75 if x > cur else 0.45); mo[i] = cur
+    lipsync.LIP_Y, lipsync.MX, lipsync.MW, lipsync.JAW_END, lipsync.X0, lipsync.X1, lipsync.MAX_DROP = 866, 782, 118, 1110, 560, 1010, 26
+    prof = np.array(Image.open(f"{root}/character/professor_cartoon.jpg").convert("RGB"))
+    PCROP = (300, 40, 1290, 1330); BW, BH = 340, 442; BX, BY = W - 70 - BW, 1260
+    bmask = Image.new("L", (BW, BH), 0); ImageDraw.Draw(bmask).rounded_rectangle((0, 0, BW - 1, BH - 1), radius=34, fill=255)
+    shadow = Image.new("L", (BW + 40, BH + 40), 0); ImageDraw.Draw(shadow).rounded_rectangle((20, 26, BW + 20, BH + 26), radius=38, fill=150)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(14))
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
+                           "-i", tmpwav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+                           "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    for f in range(nfr):
+        t = f / fps
+        def render(k):
+            lt = t - starts[k - 1]; im = scene_fn(k, lt, durs[k - 1], t)
+            if k in subs: subtitle(im, subs[k], 1480, alpha=ease(lt / 0.3), x0=50, x1=640, size=58)
+            m = float(mo[f]) if t >= starts[k - 1] + LEAD else 0.0
+            face = Image.fromarray(lipsync.talk(prof, min(1.0, m * 0.9), t)).crop(PCROP).resize((BW, BH), Image.BILINEAR)
+            bob = int(math.sin(t * 2) * 4)
+            im.paste((5, 10, 25), (BX - 20, BY - 20 + bob), shadow)
+            im.paste(face, (BX, BY + bob), bmask)
+            ImageDraw.Draw(im).rounded_rectangle((BX - 3, BY - 3 + bob, BX + BW + 2, BY + BH + 2 + bob), radius=36, outline=GOLD, width=7)
+            return im
+        k = max(i + 1 for i in range(n) if starts[i] <= t)
+        frame = render(k)
+        if k > 1 and t < starts[k - 1] + X: frame = Image.blend(render(k - 1), frame, (t - starts[k - 1]) / X)
+        ff.stdin.write(frame.tobytes())
+    ff.stdin.close(); ff.wait(); os.remove(tmpwav)
+    return total
