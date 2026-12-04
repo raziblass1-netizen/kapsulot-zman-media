@@ -36,11 +36,27 @@ def block(d,lines,f,color,x,y,lh):
     return y
 def draw_art(img, name, cx, cy, s=1.0):
     """Cartoon illustration for posts/stories. name = a prop from build_video_mascot.prop
-    (question, storm, tree, stones, sheep, pencil, crown, castle, ship, elephant, bird, pig, bucket, tank, rabbit,
+    (monalisa, question, storm, tree, stones, sheep, pencil, crown, castle, ship, elephant, bird, pig, bucket, tank, rabbit,
     clock, scroll, globe, lightbulb) or an anim_lib figure: soldier, farmer, admiral, warship, plane, truck, cyclist, painter, pig2."""
     import sys as _s; _s.path.insert(0, HERE)
     from PIL import ImageDraw as _D
     d=_D.Draw(img)
+    if name=="monalisa":
+        # gold museum frame with a simple cartoon portrait (public-domain painting, 1503)
+        s=s*0.6
+        w,h=170*s,215*s
+        d.rectangle((cx-w-22*s,cy-h-22*s,cx+w+22*s,cy+h+22*s),fill=(201,150,50),outline=(120,80,20),width=int(6*s))
+        d.rectangle((cx-w,cy-h,cx+w,cy+h),fill=(120,140,95))
+        d.rectangle((cx-w,cy-h*0.1,cx+w,cy+h),fill=(95,110,70))
+        d.ellipse((cx-w*0.95,cy-h*0.35,cx-w*0.35,cy+h*0.05),fill=(140,160,140))
+        d.ellipse((cx+w*0.35,cy-h*0.45,cx+w*0.95,cy-h*0.05),fill=(140,160,140))
+        d.ellipse((cx-118*s,cy-140*s,cx+118*s,cy+90*s),fill=(55,35,22))  # hair
+        d.polygon([(cx-150*s,cy+h),(cx+150*s,cy+h),(cx+100*s,cy+60*s),(cx-100*s,cy+60*s)],fill=(45,40,30))  # dress
+        d.ellipse((cx-72*s,cy-120*s,cx+72*s,cy+50*s),fill=(225,190,140))  # face
+        d.ellipse((cx-40*s,cy-60*s,cx-22*s,cy-46*s),fill=(50,35,25)); d.ellipse((cx+22*s,cy-60*s,cx+40*s,cy-46*s),fill=(50,35,25))
+        d.arc((cx-30*s,cy-15*s,cx+30*s,cy+15*s),20,160,fill=(150,80,60),width=int(5*s))  # smile
+        d.ellipse((cx-60*s,cy+140*s,cx+60*s,cy+185*s),fill=(225,190,140))  # hands
+        return
     if name in ("soldier","farmer","admiral","warship","plane","truck","cyclist","painter","pig2"):
         import anim_lib as A
         if name=="soldier": A.soldier(d,cx,cy+120*s,s)
