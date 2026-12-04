@@ -341,17 +341,22 @@ def crown(d, x, y, s=1.0):
         d.ellipse((x + (dx - 10) * s, y + 12 * s, x + (dx + 10) * s, y + 32 * s), fill=(210, 60, 70))
 
 # ---------------------------------------------------------------- generic renderer
-def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.25, TAIL=0.7, X=0.35):
+def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=0.3, TEMPO=1.12):
     """scene_fn(k, local_t, dur, t) -> RGB Image for scene k (1..n). subs: {k: subtitle}. Professor corner with lip-sync."""
     import subprocess, wave, sys as _s
     _s.path.insert(0, os.path.join(root, "tools")); import lipsync
     clips = []
     for i in range(1, n + 1):
-        with wave.open(f"{D}/vo/{i}.wav") as w:
+        src = f"{D}/vo/{i}.wav"
+        if TEMPO != 1.0:  # speed up narration a bit (pitch preserved)
+            fast = f"{D}/tmp_vo_{i}.wav"
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-filter:a", f"atempo={TEMPO}", "-ac", "1", fast], check=True); src = fast
+        with wave.open(src) as w:
             sr = w.getframerate(); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
             if w.getnchannels() > 1: a = a.reshape(-1, w.getnchannels()).mean(1)
         if sr != 44100: a = np.interp(np.linspace(0, len(a), int(len(a) * 44100 / sr), endpoint=False), np.arange(len(a)), a)
         clips.append(a.astype(np.float32))
+        if TEMPO != 1.0: os.remove(src)
     durs = [len(c) / 44100 + LEAD + TAIL for c in clips]
     starts = [0.0]
     for i in range(1, n): starts.append(starts[-1] + durs[i - 1] - X)
