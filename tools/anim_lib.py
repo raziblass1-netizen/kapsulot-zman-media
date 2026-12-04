@@ -223,11 +223,11 @@ def sea_bg(t, night=False):
     im = vgrad((120, 190, 235), (200, 228, 245)) if not night else vgrad((12, 18, 45), (40, 50, 95))
     d = ImageDraw.Draw(im)
     sea_top = 1060
-    d.rectangle((0, sea_top, W, H), fill=(60, 130, 190))
+    d.rectangle((0, sea_top, W, H), fill=(60, 130, 190) if not night else (18, 38, 70))
     for i in range(14):
         y = sea_top + 30 + i * 60; off = (t * 40 + i * 37) % 160
         for x in range(-160, W + 160, 160):
-            d.arc((x + off - 40, y - 12, x + off + 40, y + 12), 200, 340, fill=(170, 215, 240), width=4)
+            d.arc((x + off - 40, y - 12, x + off + 40, y + 12), 200, 340, fill=(170, 215, 240) if not night else (55, 90, 130), width=4)
     return im
 
 def island(d, cx, cy, s=1.0):
@@ -457,3 +457,50 @@ def night_room_bg():
     d.line((270, 380, 270, 820), fill=(90, 70, 50), width=10); d.line((120, 600, 420, 600), fill=(90, 70, 50), width=10)
     d.ellipse((300, 430, 380, 510), fill=(230, 228, 205))
     return im
+
+# ---------------------------------------------------------------- generic person (from video 005)
+def person(d, x, y, s=1.0, t=0.0, body=(90, 95, 110), hair="none", arms="down", face="smile", shake=0.0, mustache=False, tie=None):
+    """Generic cartoon person, x,y = feet center."""
+    d.line((x - 12 * s, y - 70 * s, x - 14 * s, y), fill=(50, 50, 60), width=int(16 * s))
+    d.line((x + 12 * s, y - 70 * s, x + 14 * s, y), fill=(50, 50, 60), width=int(16 * s))
+    for fx in (x - 14 * s, x + 14 * s):
+        d.ellipse((fx - 14 * s, y - 8 * s, fx + 16 * s, y + 6 * s), fill=(40, 30, 25))
+    d.rounded_rectangle((x - 36 * s, y - 165 * s, x + 36 * s, y - 62 * s), radius=int(18 * s), fill=body)
+    if tie: d.polygon([(x - 8 * s, y - 160 * s), (x + 8 * s, y - 160 * s), (x, y - 100 * s)], fill=tie)
+    if arms == "up":
+        for sx in (-1, 1):
+            d.line((x + sx * 30 * s, y - 150 * s, x + sx * 45 * s, y - 230 * s), fill=body, width=int(16 * s))
+            d.ellipse((x + sx * 45 * s - 11 * s, y - 242 * s, x + sx * 45 * s + 11 * s, y - 220 * s), fill=SKIN)
+    elif arms == "hold":  # holding a letter in front
+        for sx in (-1, 1):
+            d.line((x + sx * 30 * s, y - 150 * s, x + sx * 30 * s, y - 115 * s), fill=body, width=int(16 * s))
+    elif arms == "point":
+        d.line((x - 30 * s, y - 150 * s, x - 40 * s, y - 85 * s), fill=body, width=int(16 * s))
+        d.line((x + 30 * s, y - 150 * s, x + 95 * s, y - 175 * s), fill=body, width=int(16 * s))
+        d.ellipse((x + 88 * s, y - 186 * s, x + 110 * s, y - 164 * s), fill=SKIN)
+    else:
+        for sx in (-1, 1):
+            d.line((x + sx * 32 * s, y - 150 * s, x + sx * 40 * s, y - 85 * s), fill=body, width=int(16 * s))
+    hx = x + shake; hy = y - 205 * s
+    if hair == "wild":
+        for i in range(14):
+            a = math.pi + i * math.pi / 13
+            r = 48 + 10 * math.sin(i * 2.3 + t * 3)
+            px, py = hx + math.cos(a) * r * s, hy - 8 * s + math.sin(a) * r * s * 0.9
+            d.ellipse((px - 20 * s, py - 20 * s, px + 20 * s, py + 20 * s), fill=(238, 238, 240))
+        for sx in (-1, 1):
+            d.ellipse((hx + sx * 42 * s - 20 * s, hy - 10 * s, hx + sx * 42 * s + 20 * s, hy + 28 * s), fill=(238, 238, 240))
+    d.ellipse((hx - 36 * s, hy - 36 * s, hx + 36 * s, hy + 36 * s), fill=SKIN)
+    if hair == "dark":
+        d.chord((hx - 38 * s, hy - 42 * s, hx + 38 * s, hy + 10 * s), 180, 360, fill=(60, 45, 35))
+    for sx in (-1, 1):
+        d.ellipse((hx + sx * 13 * s - 5 * s, hy - 4 * s, hx + sx * 13 * s + 5 * s, hy + 6 * s), fill=INK)
+    if mustache:
+        d.ellipse((hx - 22 * s, hy + 8 * s, hx + 22 * s, hy + 20 * s), fill=(225, 225, 228))
+    if face == "smile":
+        d.arc((hx - 15 * s, hy + 6 * s, hx + 15 * s, hy + 26 * s), 20, 160, fill=INK, width=max(2, int(3 * s)))
+    elif face == "wow":
+        d.ellipse((hx - 7 * s, hy + 16 * s, hx + 7 * s, hy + 30 * s), fill=INK)
+    elif face == "sad":
+        d.arc((hx - 14 * s, hy + 20 * s, hx + 14 * s, hy + 36 * s), 200, 340, fill=INK, width=max(2, int(3 * s)))
+
