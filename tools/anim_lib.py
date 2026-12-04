@@ -428,3 +428,32 @@ def cover(bg, l1, l2, l3, series=None, top=560):
         y += 10
     d.text((W / 2, 1780), "@kapsulot.zman", font=ImageFont.truetype(FB, 44), fill=GOLD, anchor="mm", stroke_width=4, stroke_fill=(10, 14, 30))
     return im
+
+# ---------------------------------------------------------------- cinematic look (added 2026-12-04)
+def cinematic(im, light=(540, 1250), warm=(255, 210, 140), strength=1.0, seed=7):
+    """Darken + spotlight + depth blur on edges + vignette + film grain -> dramatic, more 'real' look."""
+    a = np.asarray(im.convert("RGB")).astype(np.float32) / 255
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    dist = np.sqrt(((xx - light[0]) / 620) ** 2 + ((yy - light[1]) / 760) ** 2)
+    spot = np.clip(1.15 - dist, 0.18, 1.0)[..., None]
+    a = a ** 1.25 * (0.35 + 0.75 * spot)  # contrast + darkness outside the light
+    tint = np.array(warm, np.float32) / 255
+    a = a * (0.8 + 0.2 * tint) + (spot - 0.18) * 0.12 * tint  # warm glow inside the light
+    blur = np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6))).astype(np.float32) / 255
+    m = np.clip((dist - 0.55) * 1.4, 0, 1)[..., None]
+    a = a * (1 - m) + blur * m  # depth of field
+    vig = np.clip(1.25 - np.sqrt(((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H / 2) / (H * 0.7)) ** 2), 0.25, 1)[..., None]
+    a = a * vig
+    g = np.random.RandomState(seed).normal(0, 0.035, (H, W, 1)).astype(np.float32)
+    a = np.clip(a + g, 0, 1)
+    return Image.fromarray((a * 255).astype(np.uint8))
+
+def night_room_bg():
+    """Dark interior: wall, wooden floor, window with moon."""
+    im = vgrad((22, 26, 40), (40, 34, 38)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 1380, W, H), fill=(70, 48, 34))
+    for i in range(12): d.line((0, 1380 + i * 48, W, 1380 + i * 48), fill=(58, 40, 28), width=4)
+    d.rectangle((120, 380, 420, 820), fill=(30, 45, 80), outline=(90, 70, 50), width=16)
+    d.line((270, 380, 270, 820), fill=(90, 70, 50), width=10); d.line((120, 600, 420, 600), fill=(90, 70, 50), width=10)
+    d.ellipse((300, 430, 380, 510), fill=(230, 228, 205))
+    return im

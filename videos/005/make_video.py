@@ -36,11 +36,12 @@ def make_hook():
 
 COVER = ("1952", "ישראל הציעה לאיינשטיין", "להיות הנשיא שלה", "סיפורים יהודיים שלא סיפרו לכם")
 def make_cover(t=0.0):
-    im = day_bg(); d = ImageDraw.Draw(im)
-    israel_flag(d, 120, 1020, 1.0, t)
-    chair(d, 760, 1420, 1.0, glow=1.0)
-    einstein(d, 420, 1420, 1.35, t, arms="up" if math.sin(t * 3) > 0 else "down", face="wow")
-    return cover(im, *COVER)
+    im = night_room_bg(); d = ImageDraw.Draw(im)
+    israel_flag(d, 820, 1080, 1.0, t)
+    chair(d, 700, 1560, 1.15, glow=1.0)
+    einstein(d, 360, 1560, 1.45, t, arms="hold", face="wow")
+    envelope(d, 360, 1440, 0.7, opened=True)
+    return cover(cinematic(im, light=(540, 1300)), *COVER)
 
 # ---------------------------------------------------------------- characters
 def person(d, x, y, s=1.0, t=0.0, body=(90, 95, 110), hair="none", arms="down", face="smile", shake=0.0, mustache=False, tie=None):
