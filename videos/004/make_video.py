@@ -16,11 +16,17 @@ SUBS = {
     7: "12 שנה של שקט, ואז קיסר גרמניה החליט: האי של ארצות הברית",
 }
 
+COVER = ("1 חזיר", "כמעט הצית מלחמה בין ארצות הברית לבריטניה", "והקיסר של גרמניה הכריע", "המלחמות הכי מוזרות")
+def make_cover(t=0.0):
+    im = day_bg(); d = ImageDraw.Draw(im)
+    flag(d, 140, 1060, "us", 1.0, t); flag(d, 790, 1060, "uk", 1.0, t)
+    pig(d, 540, 1450, 1.2, t, walk=False, munch=True)
+    return cover(im, *COVER)
+
 def scene(k, lt, dur, t):
     p = min(1.0, lt / dur)
     if k == 1:
-        im = Image.open(f"{D}/card_hook.jpg").convert("RGB"); d = ImageDraw.Draw(im)
-        pig(d, 300, 1640, 0.8, t, walk=False, munch=True); return im
+        return make_cover(t)
     if k == 8:
         im = Image.open(f"{D}/card_end.jpg").convert("RGB"); d = ImageDraw.Draw(im)
         pig(d, 300, 1640, 0.75, t, angel=True); return im
@@ -80,5 +86,6 @@ def scene(k, lt, dur, t):
         return im
 
 if __name__ == "__main__":
+    make_cover().save(f"{D}/cover.jpg", quality=92)
     total = render_video(D, 8, scene, SUBS, os.path.join(D, "..", "004.mp4"), ROOT)
     print(f"{total:.1f}s")
