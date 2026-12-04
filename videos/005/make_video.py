@@ -34,6 +34,14 @@ def make_hook():
     d.text((cx, 1750), "@kapsulot.zman", font=ImageFont.truetype(FB, 46), fill=GOLD, anchor="mm")
     im.save(f"{D}/card_hook.jpg", quality=93)
 
+COVER = ("1952", "ישראל הציעה לאיינשטיין", "להיות הנשיא שלה", "סיפורים יהודיים שלא סיפרו לכם")
+def make_cover(t=0.0):
+    im = day_bg(); d = ImageDraw.Draw(im)
+    israel_flag(d, 120, 1020, 1.0, t)
+    chair(d, 760, 1420, 1.0, glow=1.0)
+    einstein(d, 420, 1420, 1.35, t, arms="up" if math.sin(t * 3) > 0 else "down", face="wow")
+    return cover(im, *COVER)
+
 # ---------------------------------------------------------------- characters
 def person(d, x, y, s=1.0, t=0.0, body=(90, 95, 110), hair="none", arms="down", face="smile", shake=0.0, mustache=False, tie=None):
     """Generic cartoon person, x,y = feet center."""
@@ -129,8 +137,7 @@ def blackboard(d, x, y, s=1.0, p=1.0):
 def scene(k, lt, dur, t):
     p = min(1.0, lt / dur)
     if k == 1:
-        im = Image.open(f"{D}/card_hook.jpg").convert("RGB"); d = ImageDraw.Draw(im)
-        einstein(d, 300, 1640, 1.25, t, arms="up" if math.sin(t * 3) > 0 else "down", face="wow"); return im
+        return make_cover(t)
     if k == 8:
         im = Image.open(f"{D}/card_end.jpg").convert("RGB"); d = ImageDraw.Draw(im)
         einstein(d, 300, 1640, 1.2, t, arms="up", face="smile"); return im
@@ -202,7 +209,7 @@ def scene(k, lt, dur, t):
         return im
 
 if __name__ == "__main__":
-    make_hook()
+    make_hook(); make_cover().save(f"{D}/cover.jpg", quality=92)
     if len(sys.argv) > 1 and sys.argv[1] == "frames":
         for k in range(1, 9):
             im = scene(k, 3.0, 5.0, 3.0)

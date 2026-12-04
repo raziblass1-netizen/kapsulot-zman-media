@@ -399,3 +399,32 @@ def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=
         ff.stdin.write(frame.tobytes())
     ff.stdin.close(); ff.wait(); os.remove(tmpwav)
     return total
+
+# ---------------------------------------------------------------- viral cover (added 2026-12-04)
+RED = (235, 70, 60)
+def _otext(d, xy, text, f, fill, stroke=8):
+    d.text(xy, text, font=f, fill=fill, anchor="mm", direction="rtl", stroke_width=stroke, stroke_fill=(10, 14, 30))
+
+def cover(bg, l1, l2, l3, series=None, top=560):
+    """Cover/first frame in the high-performing format: darkened scene + 3 lines
+    (l1 = huge gold number/hook, l2 = white context, l3 = red twist) + corner brackets + series tag."""
+    im = bg.convert("RGB").copy()
+    ov = Image.new("RGBA", im.size, (8, 12, 28, 0)); od = ImageDraw.Draw(ov)
+    for i in range(60):  # dark top band fading down so text pops
+        y0 = i * 22; od.rectangle((0, y0, W, y0 + 22), fill=(8, 12, 28, int(200 * max(0, 1 - i / 60) ** 1.2)))
+    im.paste(ov, (0, 0), ov); d = ImageDraw.Draw(im)
+    for (x, y, sx, sy) in ((70, 200, 1, 1), (W - 70, 200, -1, 1), (70, 1700, 1, -1), (W - 70, 1700, -1, -1)):
+        d.line((x, y, x + 70 * sx, y), fill=WHITE, width=5); d.line((x, y, x, y + 70 * sy), fill=WHITE, width=5)
+    if series:
+        f = ImageFont.truetype(FB, 44); w = d.textlength(series, font=f) + 60
+        d.rounded_rectangle((W / 2 - w / 2, 250, W / 2 + w / 2, 320), radius=35, fill=GOLD)
+        d.text((W / 2, 285), series, font=f, fill=NAVY, anchor="mm", direction="rtl")
+    y = top
+    for txt, size, col in ((l1, 150, GOLD), (l2, 74, WHITE), (l3, 80, RED)):
+        if not txt: continue
+        f = ImageFont.truetype(FB, size)
+        for ln in wrap(d, txt, f, W - 160):
+            _otext(d, (W / 2, y), ln, f, col); y += int(size * 1.12)
+        y += 10
+    d.text((W / 2, 1780), "@kapsulot.zman", font=ImageFont.truetype(FB, 44), fill=GOLD, anchor="mm", stroke_width=4, stroke_fill=(10, 14, 30))
+    return im
