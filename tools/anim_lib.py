@@ -504,3 +504,14 @@ def person(d, x, y, s=1.0, t=0.0, body=(90, 95, 110), hair="none", arms="down", 
     elif face == "sad":
         d.arc((hx - 14 * s, hy + 20 * s, hx + 14 * s, hy + 36 * s), 200, 340, fill=INK, width=max(2, int(3 * s)))
 
+
+# ---------------------------------------------------------------- envelope (from video 005)
+def envelope(d, x, y, s=1.0, opened=False):
+    w, h = 150 * s, 100 * s
+    d.rectangle((x - w / 2, y - h / 2, x + w / 2, y + h / 2), fill=(250, 245, 225), outline=INK, width=max(2, int(4 * s)))
+    if opened:
+        d.polygon([(x - w / 2, y - h / 2), (x + w / 2, y - h / 2), (x, y - h * 1.3)], fill=(240, 232, 205), outline=INK)
+    else:
+        d.line((x - w / 2, y - h / 2, x, y + 8 * s, x + w / 2, y - h / 2), fill=INK, width=max(2, int(4 * s)))
+    d.ellipse((x - 14 * s, y - 6 * s, x + 14 * s, y + 22 * s), fill=(200, 40, 50))
+
