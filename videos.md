@@ -6,7 +6,7 @@
 004 | מלחמת החזיר 1859 (אנימציה + פרופסור) | approved 2026-12-23 | videos/004.mp4 (cover: videos/004/cover.jpg)
 005 | איינשטיין והצעת נשיאות ישראל 1952 (אנימציה + פרופסור) | published 2026-12-04 | videos/005.mp4 (cover: videos/005/cover.jpg)
 
-006 | הבריחה מאלקטרז 1962 (אנימציה + פרופסור, סדרה: הבריחות הכי מטורפות) | approved 2026-12-05 | videos/006.mp4 (cover: videos/006/cover.jpg)
+006 | הבריחה מאלקטרז 1962 (אנימציה + פרופסור, סדרה: הבריחות הכי מטורפות) | published 2026-12-05 | videos/006.mp4 (cover: videos/006/cover.jpg)
 
 כלל: לכל סרטון חדש יש videos/NNN/cover.jpg (נבנה עם cover() ב-anim_lib). בפרסום להעביר cover_url = הקישור הגולמי ל-cover.jpg.
 
