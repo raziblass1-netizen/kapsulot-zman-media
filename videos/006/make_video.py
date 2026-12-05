@@ -7,14 +7,14 @@ from anim_lib import *
 
 D = os.path.dirname(os.path.abspath(__file__))
 SUBS = {
-    2: "אלקטרז: כלא על אי, מוקף מים קרים כמו קרח",
-    3: "חודשים של חפירה עם כפיות מושחזות",
-    4: "ראשי בובה מסבון, משחת שיניים ונייר טואלט",
-    5: "יותר מ-50 מעילי גשם, וסירה שנופחה עם כלי נגינה",
-    6: "11 ביוני 1962: לגג, ומשם לים",
-    7: "הראש נפל על הרצפה!",
-    8: "2013: מכתב מגיע למשטרה",
-    9: "עד היום: ברשימת המבוקשים",
+    2: "אלקטרז: כלא על אי באמצע מים קפואים",
+    3: "חפרו בקיר... עם כפיות!",
+    4: "ראשי בובה במיטה",
+    5: "סירה מ-50 מעילי גשם",
+    6: "בורחים לים החשוך",
+    7: "הראש נפל!",
+    8: "2013: מכתב למשטרה",
+    9: "עד היום: מבוקשים",
 }
 PRIS = (85, 110, 150); GUARD = (30, 38, 60)
 COVER = ("3 אסירים", "ברחו מהכלא הכי שמור באמריקה", "ואחרי 51 שנה: מכתב!", "הבריחות הכי מטורפות")
@@ -112,11 +112,6 @@ def scene(k, lt, dur, t):
     p = min(1.0, lt / dur)
     if k == 1:
         return make_cover(t)
-    if k == 10:
-        im = Image.open(f"{D}/card_end.jpg").convert("RGB"); d = ImageDraw.Draw(im)
-        raft(d, 330, 1600, 0.8, 1.0, t)
-        for i in range(3): person(d, 240 + i * 90, 1570, 0.45, t, body=PRIS, hair="dark", arms="up")
-        return im
     if k == 2:
         im = sea_bg(t, night=True); d = ImageDraw.Draw(im)
         src = prison(d, 540, 1120, 1.2, lit=int(t * 2) % 5)
@@ -199,6 +194,8 @@ def scene(k, lt, dur, t):
             hx = 440 - 20 * q; hy = 1030 + 200 * (q ** 2) if q < 1 else 1230
             dummy_head(d, hx + (t * 60 % 40 if q >= 1 else 0), hy, 1.0)
             bubble(d, 300, 700, "!!!", 1.1, col=(255, 210, 200))
+            z = 1 + 0.25 * ease(min(1, (p - 0.3) * 5))
+            return punch(im, z, 420, 1050, shake=18 * max(0, 1 - (p - 0.3) * 4), t=t)
         return im
     if k == 8:
         im = night_room_bg(); d = ImageDraw.Draw(im)
@@ -210,19 +207,25 @@ def scene(k, lt, dur, t):
         else:
             d.rectangle((210, 520, 870, 1240), fill=(250, 245, 228), outline=(150, 130, 100), width=4)
             f = ImageFont.truetype(FB, 58)
-            for i, ln in enumerate(("שמי ג'ון אנגלין.", "ברחתי מאלקטרז.", "כולנו הצלחנו,", "אבל בקושי!")):
-                if p > 0.25 + i * 0.15:
-                    d.text((540, 640 + i * 130), ln, font=f, fill=(40, 50, 120), anchor="mm", direction="rtl")
+            for i, ln in enumerate(("שמי ג'ון אנגלין.", "ברחתי מאלקטרז.", "כולנו הצלחנו!")):
+                if p > 0.3 + i * 0.15:
+                    d.text((540, 680 + i * 150), ln, font=ImageFont.truetype(FB, 66), fill=(40, 50, 120), anchor="mm", direction="rtl")
+            return punch(im, 1 + 0.18 * ease(min(1, (p - 0.2) * 2)), 540, 860)
         return im
     if k == 9:
+        if p > 0.72:
+            im = Image.open(f"{D}/card_end.jpg").convert("RGB"); d = ImageDraw.Draw(im)
+            raft(d, 330, 1600, 0.8, 1.0, t)
+            for i in range(3): person(d, 240 + i * 90, 1570, 0.45, t, body=PRIS, hair="dark", arms="up")
+            return im
         im = night_room_bg(); d = ImageDraw.Draw(im)
-        if p < 0.5:
+        if p < 0.25:
             d.rectangle((210, 520, 870, 1240), fill=(250, 245, 228), outline=(150, 130, 100), width=4)
             for i in range(6): d.line((280, 640 + i * 100, 800 - (i % 2) * 120, 640 + i * 100), fill=(60, 70, 140), width=6)
             gx = 540 + math.sin(t * 2) * 150; gy = 850 + math.cos(t * 1.5) * 120
             d.ellipse((gx - 120, gy - 120, gx + 120, gy + 120), outline=(90, 70, 40), width=22)
             d.line((gx + 85, gy + 85, gx + 220, gy + 220), fill=(90, 70, 40), width=30)
-            if p > 0.25: d.text((540, 420), "?", font=ImageFont.truetype(FB, 200), fill=GOLD, anchor="mm")
+            d.text((540, 420), "?", font=ImageFont.truetype(FB, 200), fill=GOLD, anchor="mm")
         else:
             d.rectangle((170, 420, 910, 1250), fill=(235, 220, 180), outline=(120, 90, 50), width=8)
             f = ImageFont.truetype(FB, 96); d.text((540, 520), "מבוקשים", font=f, fill=(150, 30, 30), anchor="mm", direction="rtl")
@@ -236,10 +239,10 @@ def scene(k, lt, dur, t):
 if __name__ == "__main__":
     make_cover().save(f"{D}/cover.jpg", quality=92)
     if len(sys.argv) > 1 and sys.argv[1] == "frames":
-        for k in range(1, 11):
+        for k in range(1, 10):
             im = scene(k, 3.5, 5.0, 3.0)
-            if k in SUBS: subtitle(im, SUBS[k], 1480, x0=50, x1=640, size=58)
+            if k in SUBS: subtitle(im, SUBS[k], 1480, x0=50, x1=640, size=66)
             im.resize((360, 640)).save(f"/tmp/f006_{k}.jpg")
     else:
-        total = render_video(D, 10, scene, SUBS, os.path.join(D, "..", "006.mp4"), ROOT)
+        total = render_video(D, 9, scene, SUBS, os.path.join(D, "..", "006.mp4"), ROOT, SUB_SIZE=66)
         print(f"{total:.1f}s")
