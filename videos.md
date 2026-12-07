@@ -10,6 +10,7 @@
 007 | המרתון האולימפי של 1904 – המנצח נסע באוטו (אנימציה + פרופסור, סדרה: שיאים מטורפים) | published 2026-12-06 | videos/007.mp4 (cover: videos/007/cover.jpg)
 008 | פיצת הביטקוין 2010 (קצר, קפסולה מהירה) | published 2026-12-06 | videos/008.mp4 (cover: videos/008/cover.jpg)
 009 | 30 בפברואר 1712 בשבדיה (קצר) | published 2026-12-07 | videos/009.mp4 (cover: videos/009/cover.jpg)
+010 | שוד היהלומים באנטוורפן 2003 והכריך (ארוך, השודים הכי מטורפים) | approved 2026-12-07 | videos/010.mp4 (cover: videos/010/cover.jpg)
 
 כלל: לכל סרטון חדש יש videos/NNN/cover.jpg (נבנה עם cover() ב-anim_lib). בפרסום להעביר cover_url = הקישור הגולמי ל-cover.jpg.
 
