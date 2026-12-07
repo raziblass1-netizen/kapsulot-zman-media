@@ -9,6 +9,7 @@
 006 | הבריחה מאלקטרז 1962 (אנימציה + פרופסור, סדרה: הבריחות הכי מטורפות) | published 2026-12-05 | videos/006.mp4 (cover: videos/006/cover.jpg)
 007 | המרתון האולימפי של 1904 – המנצח נסע באוטו (אנימציה + פרופסור, סדרה: שיאים מטורפים) | published 2026-12-06 | videos/007.mp4 (cover: videos/007/cover.jpg)
 008 | פיצת הביטקוין 2010 (קצר, קפסולה מהירה) | published 2026-12-06 | videos/008.mp4 (cover: videos/008/cover.jpg)
+009 | 30 בפברואר 1712 בשבדיה (קצר) | published 2026-12-07 | videos/009.mp4 (cover: videos/009/cover.jpg)
 
 כלל: לכל סרטון חדש יש videos/NNN/cover.jpg (נבנה עם cover() ב-anim_lib). בפרסום להעביר cover_url = הקישור הגולמי ל-cover.jpg.
 
