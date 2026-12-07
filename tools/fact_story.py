@@ -1,0 +1,120 @@
+"""Fact story card (1080x1920) – new design, one colour theme per category.
+
+Usage:
+  python3 tools/fact_story.py OUT.jpg CATEGORY "FACT TEXT" ["SMALL LINE"] [--icon NAME] [--flag SPEC]
+
+CATEGORY: animals | money | fitness | world | flags | life | general | history
+--icon: any build_video_mascot prop (elephant, bird, pig, rabbit, sheep, globe, lightbulb, clock, crown,
+        castle, ship, scroll, tree, question, ...) or one of: coins, dumbbell, heart, brain, plane.
+--flag: flag drawing spec for the flags category, e.g.
+        "h:#000000,#DD0000,#FFCE00"  (horizontal stripes, top->bottom)
+        "v:#0055A4,#FFFFFF,#EF4135"  (vertical stripes, left->right)
+        "c:#FFFFFF,#BC002D"          (field colour, centred circle colour – Japan)
+Text is kept inside Instagram's story safe zone (y 300-1700). Hebrew only in the text, no emoji (they render as boxes). Raises "TEXT TOO LONG" if it doesn't fit.
+"""
+import os, sys, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from anim_lib import W, H, FB, vgrad, wrap, GOLD, NAVY, WHITE
+from build_video_mascot import prop
+
+FR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "LiberationSans-Regular.ttf")
+THEMES = {  # top, bottom, accent, label
+    "animals": ((18, 80, 60), (8, 40, 32), (120, 230, 160), "עולם החי"),
+    "money":   ((70, 55, 10), (30, 24, 6), (255, 205, 80), "כסף"),
+    "fitness": ((110, 25, 35), (50, 10, 18), (255, 120, 110), "כושר וגוף"),
+    "world":   ((14, 50, 110), (6, 22, 55), (120, 190, 255), "מסביב לעולם"),
+    "flags":   ((30, 35, 70), (12, 14, 32), (255, 215, 120), "דגלים"),
+    "life":    ((70, 30, 100), (30, 12, 48), (210, 160, 255), "החיים"),
+    "general": ((20, 70, 90), (8, 30, 42), (110, 220, 230), "ידע כללי"),
+    "history": ((25, 38, 70), (10, 16, 34), (233, 185, 73), "היסטוריה"),
+}
+
+def hexc(h):
+    h = h.strip().lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+def draw_flag(d, spec, cx, cy, w=560, h=373):
+    kind, cols = spec.split(":", 1); cols = [hexc(c) for c in cols.split(",")]
+    x0, y0 = cx - w / 2, cy - h / 2
+    if kind == "h":
+        for i, c in enumerate(cols): d.rectangle((x0, y0 + h * i / len(cols), x0 + w, y0 + h * (i + 1) / len(cols)), fill=c)
+    elif kind == "v":
+        for i, c in enumerate(cols): d.rectangle((x0 + w * i / len(cols), y0, x0 + w * (i + 1) / len(cols), y0 + h), fill=c)
+    elif kind == "c":
+        d.rectangle((x0, y0, x0 + w, y0 + h), fill=cols[0]); r = h * 0.3
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=cols[1])
+    d.rectangle((x0, y0, x0 + w, y0 + h), outline=(255, 255, 255), width=6)
+
+def draw_icon(d, name, cx, cy, acc):
+    if name == "coins":
+        for i in range(5):
+            y = cy + 110 - i * 45
+            d.ellipse((cx - 150, y - 40, cx + 150, y + 40), fill=(255, 200, 60), outline=(180, 130, 20), width=6)
+        d.text((cx, cy - 70), "$", font=ImageFont.truetype(FB, 90), fill=(180, 130, 20), anchor="mm")
+    elif name == "dumbbell":
+        d.rounded_rectangle((cx - 200, cy - 18, cx + 200, cy + 18), radius=18, fill=(200, 205, 215))
+        for sx in (-1, 1):
+            for j, (w, hh) in enumerate(((40, 220), (40, 170))):
+                x = cx + sx * (150 + j * 45)
+                d.rounded_rectangle((x - w / 2, cy - hh / 2, x + w / 2, cy + hh / 2), radius=12, fill=(60, 64, 75))
+    elif name == "heart":
+        d.ellipse((cx - 160, cy - 140, cx, cy + 20), fill=acc); d.ellipse((cx, cy - 140, cx + 160, cy + 20), fill=acc)
+        d.polygon([(cx - 155, cy - 30), (cx + 155, cy - 30), (cx, cy + 160)], fill=acc)
+    elif name == "brain":
+        for (dx, dy, r) in ((-80, -40, 90), (40, -70, 95), (110, 20, 80), (-30, 50, 90), (-120, 50, 70)):
+            d.ellipse((cx + dx - r, cy + dy - r, cx + dx + r, cy + dy + r), fill=(245, 170, 190), outline=(200, 110, 140), width=6)
+    elif name == "plane":
+        d.polygon([(cx - 220, cy + 10), (cx + 200, cy - 20), (cx + 230, cy), (cx + 200, cy + 20)], fill=WHITE)
+        d.polygon([(cx - 20, cy), (cx + 60, cy - 160), (cx + 100, cy - 160), (cx + 60, cy)], fill=(220, 225, 235))
+        d.polygon([(cx - 20, cy + 10), (cx + 60, cy + 150), (cx + 100, cy + 150), (cx + 60, cy + 10)], fill=(220, 225, 235))
+    else:
+        prop(d, name, cx, cy, 1.9, 0.0)
+
+def make(out, cat, fact, small="", icon=None, flag=None):
+    top, bot, acc, label = THEMES[cat]
+    im = vgrad(top, bot); d = ImageDraw.Draw(im)
+    # soft glow + dotted texture
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(glow)
+    gd.ellipse((W / 2 - 360, 450, W / 2 + 360, 1150), fill=acc + (70,))
+    glow = glow.filter(ImageFilter.GaussianBlur(90)); im.paste(glow, (0, 0), glow); d = ImageDraw.Draw(im)
+    for yy in range(0, H, 60):
+        for xx in range(30 * ((yy // 60) % 2), W, 60):
+            d.ellipse((xx - 2, yy - 2, xx + 2, yy + 2), fill=tuple(min(255, c + 18) for c in bot))
+    # header: brand + category chip
+    d.text((W / 2, 330), "קפסולות זמן", font=ImageFont.truetype(FB, 46), fill=GOLD, anchor="mm", direction="rtl")
+    f = ImageFont.truetype(FB, 44); w = d.textlength(label, font=f) + 70
+    d.rounded_rectangle((W / 2 - w / 2, 385, W / 2 + w / 2, 465), radius=40, fill=acc)
+    d.text((W / 2, 425), label, font=f, fill=bot, anchor="mm", direction="rtl")
+    # icon / flag
+    cy = 770
+    if flag: draw_flag(d, flag, W / 2, cy)
+    elif icon: draw_icon(d, icon, W / 2, cy, acc)
+    # "הידעתם?" ribbon
+    fr = ImageFont.truetype(FB, 64)
+    d.rounded_rectangle((W / 2 - 210, 1040, W / 2 + 210, 1140), radius=50, fill=WHITE)
+    d.text((W / 2, 1090), "הידעתם?", font=fr, fill=bot, anchor="mm", direction="rtl")
+    # fact text
+    size = 78
+    while True:
+        ff = ImageFont.truetype(FB, size); lines = wrap(d, fact, ff, W - 180)
+        if len(lines) * size * 1.25 <= 330 or size <= 56: break
+        size -= 4
+    if len(lines) * size * 1.25 > 340: raise SystemExit("TEXT TOO LONG")
+    y = 1190
+    for ln in lines:
+        d.text((W / 2, y + size / 2), ln, font=ff, fill=WHITE, anchor="mm", direction="rtl"); y += int(size * 1.25)
+    if small:
+        fs = ImageFont.truetype(FR, 44)
+        for ln in wrap(d, small, fs, W - 200)[:2]:
+            y += 14; d.text((W / 2, y + 22), ln, font=fs, fill=acc, anchor="mm", direction="rtl"); y += 50
+        if y > 1600: raise SystemExit("TEXT TOO LONG")
+    # footer
+    d.line((W / 2 - 160, 1630, W / 2 + 160, 1630), fill=acc, width=3)
+    d.text((W / 2, 1680), "שלחו למישהו שלא ידע את זה", font=ImageFont.truetype(FR, 42), fill=WHITE, anchor="mm", direction="rtl")
+    im.convert("RGB").save(out, quality=92)
+
+if __name__ == "__main__":
+    a = sys.argv[1:]; icon = flag = None
+    if "--icon" in a: i = a.index("--icon"); icon = a[i + 1]; del a[i:i + 2]
+    if "--flag" in a: i = a.index("--flag"); flag = a[i + 1]; del a[i:i + 2]
+    make(a[0], a[1], a[2], a[3] if len(a) > 3 else "", icon, flag)
