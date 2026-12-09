@@ -21,3 +21,4 @@
 014 | ויקטור לוסטיג מכר את מגדל אייפל פעמיים 1925 (ארוך, הנוכלים הכי גדולים) | published 2026-12-09 | videos/014.mp4 (cover: videos/014/cover.jpg)
 015 | אפולו 13 – יוסטון, יש לנו בעיה 1970 (ארוך, דרמטי, קול הרצל, סיפורי חלל) | approved 2026-12-10 | videos/015.mp4 (cover: videos/015/cover.jpg)
 016 | נמלה נופלת ממגדל אייפל – האם תשבור רגל? (קצר, הידעתם, קול תמר) | ready (awaiting slot) | videos/016.mp4 (cover: videos/016/cover.jpg)
+017 | חנוכה – אלעזר המכבי והפיל, בית זכריה 162 לפנה"ס (ארוך, דרמטי, קול הרצל) | ready (awaiting slot, must post by 2026-12-12) | videos/017.mp4 (cover: videos/017/cover.jpg)
