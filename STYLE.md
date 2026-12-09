@@ -116,3 +116,6 @@
 - סרטון צהריים ארוך = גבר: איתמר (ElevenLabs) voice l7Q9rbdCC6j3J5dNlOOg
 - גוף הבקשה ל-Speko audio_synthesize: {"text":...,"intent":{"language":"he","optimizeFor":"accuracy"},"voice":ID,"model":"eleven_v3_conversational","constraints":{"allowedProviders":{"tts":["elevenlabs"]}}}
 - אם יש שגיאת 402 (נגמר הקרדיט) – לחזור לקול ברירת המחדל ולעדכן את המשתמש.
+
+## בלי פרופסור (מ-2026-12-09)
+- לפי בקשת המשתמש: אין דמות פרופסור בסרטונים. render_video ברירת מחדל PROF=False, כתוביות ברוחב מלא.

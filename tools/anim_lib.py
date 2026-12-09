@@ -341,7 +341,7 @@ def crown(d, x, y, s=1.0):
         d.ellipse((x + (dx - 10) * s, y + 12 * s, x + (dx + 10) * s, y + 32 * s), fill=(210, 60, 70))
 
 # ---------------------------------------------------------------- generic renderer
-def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=0.3, TEMPO=1.12, SUB_SIZE=58):
+def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=0.3, TEMPO=1.12, SUB_SIZE=58, PROF=False):
     """scene_fn(k, local_t, dur, t) -> RGB Image for scene k (1..n). subs: {k: subtitle}. Professor corner with lip-sync."""
     import subprocess, wave, sys as _s
     _s.path.insert(0, os.path.join(root, "tools")); import lipsync
@@ -385,7 +385,8 @@ def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=
         t = f / fps
         def render(k):
             lt = t - starts[k - 1]; im = scene_fn(k, lt, durs[k - 1], t)
-            if k in subs: subtitle(im, subs[k], 1480, alpha=ease(lt / 0.3), x0=50, x1=640, size=SUB_SIZE)
+            if k in subs: subtitle(im, subs[k], 1480, alpha=ease(lt / 0.3), x0=50 if PROF else 90, x1=640 if PROF else W - 90, size=SUB_SIZE + (0 if PROF else 8))
+            if not PROF: return im
             m = float(mo[f]) if t >= starts[k - 1] + LEAD else 0.0
             face = Image.fromarray(lipsync.talk(prof, min(1.0, m * 0.9), t)).crop(PCROP).resize((BW, BH), Image.BILINEAR)
             bob = int(math.sin(t * 2) * 4)
