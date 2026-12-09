@@ -120,3 +120,8 @@
 ## בלי פרופסור (מ-2026-12-09)
 - לפי בקשת המשתמש: אין דמות פרופסור בסרטונים. render_video ברירת מחדל PROF=False, כתוביות ברוחב מלא.
 - סיפורים דרמטיים (מתח, אסונות, תעלומות, חלל, מעמקים) = הרצל (ElevenLabs) voice 6Ijsl5024dyMrE00loVE, עם תגיות [dramatic] / [whispers] ברגעי מתח. המשתמש בחר בו ב-2026-12-09.
+
+## קול המשתמש – לכל הסרטונים (מ-2026-12-09, עוקף את כל כללי הקולות שלמעלה)
+- כל הסרטונים, קצרים וארוכים, מקוריינים בקול המשוכפל של בעל העמוד: Speko voice clone "kapsulot-zman-owner-v2", ElevenLabs voice NOSyuVkFsJIv2MiaNW52 (משתי ההקלטות שלו).
+- גוף הבקשה: {"text":...,"intent":{"language":"he","optimizeFor":"accuracy"},"voice":"NOSyuVkFsJIv2MiaNW52","model":"eleven_v3_conversational","constraints":{"allowedProviders":{"tts":["elevenlabs"]}}}
+- בסיפורים דרמטיים מוסיפים תגיות [dramatic] / [whispers]. תמר/איתמר/הרצל לא בשימוש אלא אם המשתמש מבקש.
