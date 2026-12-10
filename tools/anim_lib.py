@@ -359,10 +359,18 @@ def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=
         if sr != 44100: a = np.interp(np.linspace(0, len(a), int(len(a) * 44100 / sr), endpoint=False), np.arange(len(a)), a)
         clips.append(a.astype(np.float32))
         if TEMPO != 1.0: os.remove(src)
+    if os.path.exists(f"{D}/card_end.jpg") and n > 2:  # 2026-12-11: no closing card - the last line plays over the end of the twist scene, then the Reel loops
+        print("NOTE: card_end.jpg found - the closing card is not shown; its narration plays over the final state of the previous scene")
+        _orig_scene, _n = scene_fn, n
+        def scene_fn(k, lt, dur, t, _o=_orig_scene, _n=_n):
+            if k != _n: return _o(k, lt, dur, t)
+            return _o(_n - 1, _hold[0] + lt, _hold[0], t)
+        _hold = [5.0]
     leads = [0.0 if (HOOK_MOTION and i == 0) else LEAD for i in range(n)]
     durs = [len(c) / 44100 + leads[i] + TAIL for i, c in enumerate(clips)]
     if len(clips[0]) / 44100 > HOOK_MAX:
         print(f"WARNING: opening narration is {len(clips[0]) / 44100:.1f}s - keep the hook under {HOOK_MAX:.0f}s (shorter vo/1.wav, story action by second 3)")
+    if "_hold" in locals(): _hold[0] = durs[n - 2]
     starts = [0.0]
     for i in range(1, n): starts.append(starts[-1] + durs[i - 1] - X)
     total = starts[-1] + durs[-1]
