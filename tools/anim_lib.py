@@ -341,8 +341,10 @@ def crown(d, x, y, s=1.0):
         d.ellipse((x + (dx - 10) * s, y + 12 * s, x + (dx + 10) * s, y + 32 * s), fill=(210, 60, 70))
 
 # ---------------------------------------------------------------- generic renderer
-def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=0.3, TEMPO=1.12, SUB_SIZE=58, PROF=False):
-    """scene_fn(k, local_t, dur, t) -> RGB Image for scene k (1..n). subs: {k: subtitle}. Professor corner with lip-sync."""
+def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=0.3, TEMPO=1.12, SUB_SIZE=58, PROF=False, HOOK_MOTION=True, HOOK_MAX=3.0):
+    """scene_fn(k, local_t, dur, t) -> RGB Image for scene k (1..n). subs: {k: subtitle}. Professor corner with lip-sync.
+    HOOK_MOTION (2026-12-11): scene 1 never sits still - it slams in and keeps pushing in, and its narration starts at frame 0.
+    HOOK_MAX: warns when the opening narration runs longer than this many seconds (skip rate rises fast after ~3 s)."""
     import subprocess, wave, sys as _s
     _s.path.insert(0, os.path.join(root, "tools")); import lipsync
     clips = []
@@ -357,12 +359,15 @@ def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=
         if sr != 44100: a = np.interp(np.linspace(0, len(a), int(len(a) * 44100 / sr), endpoint=False), np.arange(len(a)), a)
         clips.append(a.astype(np.float32))
         if TEMPO != 1.0: os.remove(src)
-    durs = [len(c) / 44100 + LEAD + TAIL for c in clips]
+    leads = [0.0 if (HOOK_MOTION and i == 0) else LEAD for i in range(n)]
+    durs = [len(c) / 44100 + leads[i] + TAIL for i, c in enumerate(clips)]
+    if len(clips[0]) / 44100 > HOOK_MAX:
+        print(f"WARNING: opening narration is {len(clips[0]) / 44100:.1f}s - keep the hook under {HOOK_MAX:.0f}s (shorter vo/1.wav, story action by second 3)")
     starts = [0.0]
     for i in range(1, n): starts.append(starts[-1] + durs[i - 1] - X)
     total = starts[-1] + durs[-1]
     audio = np.zeros(int(total * 44100) + 44100, np.float32)
-    for st, c in zip(starts, clips): o = int((st + LEAD) * 44100); audio[o:o + len(c)] += c
+    for st, c, ld in zip(starts, clips, leads): o = int((st + ld) * 44100); audio[o:o + len(c)] += c
     audio = np.clip(audio[:int(total * 44100)], -1, 1)
     tmpwav = f"{D}/tmp.wav"
     with wave.open(tmpwav, "wb") as w:
@@ -385,9 +390,12 @@ def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=
         t = f / fps
         def render(k):
             lt = t - starts[k - 1]; im = scene_fn(k, lt, durs[k - 1], t)
+            if k == 1 and HOOK_MOTION:  # slam-in for the first 0.35 s, then a slow push-in: the first frame is never static
+                z = 1.15 - 0.15 * ease(lt / 0.35) if lt < 0.35 else 1.0 + 0.09 * ease((lt - 0.35) / max(0.5, durs[0] - 0.35))
+                im = punch(im, z, W / 2, H * 0.42, shake=10 * max(0.0, 1 - lt / 0.35), t=t)
             if k in subs: subtitle(im, subs[k], 1480, alpha=ease(lt / 0.3), x0=50 if PROF else 90, x1=640 if PROF else W - 90, size=SUB_SIZE + (0 if PROF else 8))
             if not PROF: return im
-            m = float(mo[f]) if t >= starts[k - 1] + LEAD else 0.0
+            m = float(mo[f]) if t >= starts[k - 1] + leads[k - 1] else 0.0
             face = Image.fromarray(lipsync.talk(prof, min(1.0, m * 0.9), t)).crop(PCROP).resize((BW, BH), Image.BILINEAR)
             bob = int(math.sin(t * 2) * 4)
             im.paste((5, 10, 25), (BX - 20, BY - 20 + bob), shadow)
