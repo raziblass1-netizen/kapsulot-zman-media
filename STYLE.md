@@ -161,7 +161,12 @@
 - לפי בקשת המשתמש: אין דמות פרופסור בסרטונים. render_video ברירת מחדל PROF=False, כתוביות ברוחב מלא.
 - סיפורים דרמטיים (מתח, אסונות, תעלומות, חלל, מעמקים) = הרצל (ElevenLabs) voice 6Ijsl5024dyMrE00loVE, עם תגיות [dramatic] / [whispers] ברגעי מתח. המשתמש בחר בו ב-2026-12-09.
 
-## קול המשתמש – לכל הסרטונים (מ-2026-12-09, עוקף את כל כללי הקולות שלמעלה)
+## קול קריינות – קול ברירת המחדל של Speko (מ-2026-12-11, החלטת המשתמש – עוקף את כל כללי הקולות שלמעלה ולמטה)
+- כל הסרטונים, קצרים וארוכים, חוזרים לקול הראשון שלנו: קול ברירת המחדל של Speko (כמו בסרטונים 001–012).
+- גוף הבקשה ל-Speko audio_synthesize: {"text":...,"intent":{"language":"he","optimizeFor":"accuracy"}} – בלי voice, בלי model ובלי constraints.
+- לא להשתמש בשיבוט הקול של המשתמש (owner / owner-v2), בתמר, באיתמר או בהרצל אלא אם המשתמש מבקש במפורש.
+
+## [בוטל 2026-12-11] קול המשתמש – לכל הסרטונים (מ-2026-12-09, עוקף את כל כללי הקולות שלמעלה)
 - כל הסרטונים, קצרים וארוכים, מקוריינים בקול המשוכפל של בעל העמוד: Speko voice clone "kapsulot-zman-owner-v2", ElevenLabs voice NOSyuVkFsJIv2MiaNW52 (משתי ההקלטות שלו).
 - גוף הבקשה: {"text":...,"intent":{"language":"he","optimizeFor":"accuracy"},"voice":"NOSyuVkFsJIv2MiaNW52","model":"eleven_v3_conversational","constraints":{"allowedProviders":{"tts":["elevenlabs"]}}}
 - בסיפורים דרמטיים מוסיפים תגיות [dramatic] / [whispers]. תמר/איתמר/הרצל לא בשימוש אלא אם המשתמש מבקש.
