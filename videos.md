@@ -24,3 +24,4 @@
 017 | חנוכה – אלעזר המכבי והפיל, בית זכריה 162 לפנה"ס (ארוך, דרמטי, קול הרצל) | published 2026-12-09 17:15 (media 18027788774714244) | videos/017.mp4 (cover: videos/017/cover.jpg)
 018 | הדי לאמאר – כוכבת הוליווד והבסיס לוויי-פיי, פטנט 1942 (קצר, קפסולה מהירה) | published 2026-12-11 (media 17880530223585881) | videos/018.mp4 (cover: videos/018/cover.jpg)
 019 | מבצע שלמה 1991 – ג'מבו של אל על נחת עם 1,088 איש, שיא עולם (ארוך, דרמטי, קול ברירת המחדל; רזי מסר את הסרטונים של היום לאחריות Claude) | approved 2026-12-11 | videos/019.mp4 (cover: videos/019/cover.jpg)
+020 | אולימפיאדת מינכן 1972 – 11 ישראלים שלא חזרו, 49 שנה עד דקת דומייה (ארוך, דרמטי, תבנית 019, קול ברירת המחדל) | draft 2026-12-11 – NOT approved: waits for razi to pick tonight or tomorrow; do not publish | videos/020.mp4 (cover: videos/020/cover.jpg)
