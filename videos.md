@@ -30,3 +30,4 @@
 
 SAMPLE | למה לישראלים כמעט אין אלרגיה לבוטנים – במבה (דוגמת פורמט שיחה: דוקטור + דוקטורית) | sample only, not for publishing | samples/bamba_dialogue/bamba_dialogue.mp4
 023 | נחשון וקסמן 1994 – 100,000 בכותל, נר אחד נוסף (ארוך, קול ברירת מחדל, סגנון 019) | ready (awaiting approval) | videos/023.mp4 (cover: videos/023/cover.jpg)
+024 | איך נוצרים עננים – ענן שוקל 100 פילים (דוקטור רוני, קול מקורי) | ready (awaiting approval) | videos/024.mp4 (cover: videos/024/cover.jpg)
