@@ -52,6 +52,16 @@ def _load(who, prop, h):
             d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=(200, 230, 245, 255))
             d.ellipse((cx - rr + 10, cy - rr + 10, cx - 4, cy - 4), fill=(250, 252, 255, 255))
             d.arc((cx - rr + 6, cy - rr + 6, cx + rr - 6, cy + rr - 6), 200, 260, fill=(255, 255, 255, 255), width=6)
+        elif prop == "bamba":
+            x0, y0, x1, y1 = fx0 - 6, fy0 + 6, fx1 + 14, fy1 - 4
+            d.polygon([(x0, y0 + 10), (x1, y0), (x1 - 4, y1), (x0 + 4, y1 + 6)], fill=(240, 130, 30, 255))
+            d.rectangle((x0 + 2, y0 + 2, x1 - 2, y0 + 18), fill=(250, 200, 60, 255))
+            from PIL import ImageFont
+            fnt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 10)
+            try:
+                import anim_lib as _al; fnt = ImageFont.truetype(_al.FB, 23)
+            except Exception: pass
+            d.text(((x0 + x1) / 2, (y0 + y1) / 2 + 6), "במבה", font=fnt, fill=(30, 60, 160, 255), anchor="mm", direction="rtl")
         elif prop == "book":
             d.rounded_rectangle((fx0 - 4, fy0 + 30, fx1 + 8, fy1 - 10), radius=8, fill=(130, 40, 40, 255))
             d.rectangle((fx0 + 4, fy0 + 38, fx1, fy1 - 18), fill=(245, 235, 210, 255))
@@ -91,8 +101,13 @@ def track(t, starts, total):
 
 
 def draw(im, t, energy, starts, total, who="boy", prop="flask", h=480, base_y=1650):
-    R = _load(who, prop, h); r = R["r"]; s = R["scale"]
     x, facing, walking = track(t, starts, total)
+    return draw_at(im, t, energy, x, facing, walking, who, prop, h, base_y)
+
+
+def draw_at(im, t, energy, x, facing=1, walking=0.0, who="boy", prop="flask", h=480, base_y=1650, gesture=0.0):
+    """Draw the puppet with its feet centred at (x, base_y). facing 1 = as drawn, -1 = mirrored."""
+    R = _load(who, prop, h); r = R["r"]; s = R["scale"]
     talk = max(0.0, min(1.0, energy))
     body, legL, legR = R["closed"]
     body = body.copy()
@@ -103,7 +118,7 @@ def draw(im, t, energy, starts, total, who="boy", prop="flask", h=480, base_y=16
     w0 = R["w0"]; hip, split = r["hip"], r["split"]
     phase = t * 9.0
     swing = 16 * math.sin(phase) * walking
-    bob = (abs(math.sin(phase)) * 9 * walking) + 3 * math.sin(t * 2.2) * (1 - walking)
+    bob = (abs(math.sin(phase)) * 9 * walking) + 3 * math.sin(t * 2.2) * (1 - walking) + 10 * gesture
     tilt = (2.5 * math.sin(t * 1.6) + 4 * talk * math.sin(t * 7.5)) * (1 - walking) + 3 * math.sin(phase) * walking
     canvas = Image.new("RGBA", (w0 + 120, 720), (0, 0, 0, 0)); ox, oy = 60, 80
     for leg, px, ang in ((legL, split - 55, swing), (legR, split + 55, -swing)):
@@ -119,7 +134,6 @@ def draw(im, t, energy, starts, total, who="boy", prop="flask", h=480, base_y=16
     sh = Image.new("RGBA", (int(w0 * s), 50), (0, 0, 0, 0))
     ImageDraw.Draw(sh).ellipse((10, 10, sh.width - 10, 44), fill=(0, 0, 0, 110)); sh = sh.filter(ImageFilter.GaussianBlur(8))
     feet_y = int((oy + 600) * s * sq)
-    px, py = int(x - cw / 2), int(base_y - feet_y)
     im.paste(sh, (int(x - sh.width / 2), base_y - 30), sh)
-    im.paste(canvas, (px, py), canvas)
+    im.paste(canvas, (int(x - cw / 2), int(base_y - feet_y)), canvas)
     return im
