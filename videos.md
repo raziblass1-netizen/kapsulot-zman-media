@@ -28,4 +28,4 @@
 021 | לכידת אייכמן 1960 – זר הפרחים שחשף אותו (ארוך, קול ברירת מחדל, סגנון 019) | ready (awaiting approval) | videos/021.mp4 (cover: videos/021/cover.jpg)
 022 | קוקה-קולה והרב טוביה גפן – המתכון הסודי והכשרות, אטלנטה 1935 (קצר, קפסולה מהירה, קול ברירת מחדל) | published 2026-12-12 (media 18008045889042360) | videos/022.mp4 (cover: videos/022/cover.jpg)
 
-022 | למה לישראלים כמעט אין אלרגיה לבוטנים – במבה (דוגמת פורמט שיחה: דוקטור + דוקטורית, קול מקורי + תמר) | sample (awaiting approval) | videos/022.mp4
+SAMPLE | למה לישראלים כמעט אין אלרגיה לבוטנים – במבה (דוגמת פורמט שיחה: דוקטור + דוקטורית) | sample only, not for publishing | samples/bamba_dialogue/bamba_dialogue.mp4
