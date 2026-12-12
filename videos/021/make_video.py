@@ -213,5 +213,5 @@ if __name__ == "__main__":
         o.save("/tmp/f021.jpg")
         make_cover().resize((432, 768)).save("/tmp/c021.jpg")
     else:
-        total = render_video(D, 9, scene, SUBS, os.path.join(D, "..", "021.mp4"), ROOT, SUB_SIZE=60)
+        total = render_video(D, 9, scene, SUBS, os.path.join(D, "..", "021.mp4"), ROOT, SUB_SIZE=60, DOCTOR=True, WHO="boy", PROP="magnifier")
         print(f"{total:.1f}s")

@@ -341,7 +341,7 @@ def crown(d, x, y, s=1.0):
         d.ellipse((x + (dx - 10) * s, y + 12 * s, x + (dx + 10) * s, y + 32 * s), fill=(210, 60, 70))
 
 # ---------------------------------------------------------------- generic renderer
-def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=0.3, TEMPO=1.12, SUB_SIZE=58, PROF=False, HOOK_MOTION=True, HOOK_MAX=3.0):
+def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=0.3, TEMPO=1.12, SUB_SIZE=58, PROF=False, HOOK_MOTION=True, HOOK_MAX=3.0, DOCTOR=False, WHO="boy", PROP="flask"):
     """scene_fn(k, local_t, dur, t) -> RGB Image for scene k (1..n). subs: {k: subtitle}. Professor corner with lip-sync.
     HOOK_MOTION (2026-12-11): scene 1 never sits still - it slams in and keeps pushing in, and its narration starts at frame 0.
     HOOK_MAX: warns when the opening narration runs longer than this many seconds (skip rate rises fast after ~3 s)."""
@@ -401,7 +401,12 @@ def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=
             if k == 1 and HOOK_MOTION:  # slam-in for the first 0.35 s, then a slow push-in: the first frame is never static
                 z = 1.15 - 0.15 * ease(lt / 0.35) if lt < 0.35 else 1.0 + 0.09 * ease((lt - 0.35) / max(0.5, durs[0] - 0.35))
                 im = punch(im, z, W / 2, H * 0.42, shake=10 * max(0.0, 1 - lt / 0.35), t=t)
-            if k in subs: subtitle(im, subs[k], 1480, alpha=ease(lt / 0.3), x0=50 if PROF else 90, x1=640 if PROF else W - 90, size=SUB_SIZE + (0 if PROF else 8))
+            side = PROF or DOCTOR
+            if k in subs: subtitle(im, subs[k], 1480, alpha=ease(lt / 0.3), x0=50 if side else 90, x1=660 if side else W - 90, size=SUB_SIZE + (0 if side else 8))
+            if DOCTOR and not PROF:  # 3D doctor host (boy = male voice, girl = female voice)
+                m = float(mo[f]) if t >= starts[k - 1] + leads[k - 1] else 0.0
+                import doctor_rig
+                return doctor_rig.draw(im, t, min(1.0, m), starts, total, who=WHO, prop=PROP)
             if not PROF: return im
             m = float(mo[f]) if t >= starts[k - 1] + leads[k - 1] else 0.0
             face = Image.fromarray(lipsync.talk(prof, min(1.0, m * 0.9), t)).crop(PCROP).resize((BW, BH), Image.BILINEAR)
@@ -418,6 +423,32 @@ def render_video(D, n, scene_fn, subs, out, root, fps=30, LEAD=0.2, TAIL=0.4, X=
     return total
 
 # ---------------------------------------------------------------- viral cover (added 2026-12-04)
+# ---------------------------------------------------------------- 3D doctor host (added 2026-12-12)
+_DOC = {}
+def doctor_overlay(im, t, m=0.0, root=None, x=None, y=None, h=470, who="boy"):
+    """Paste the page's 3D doctor mascot (character/doctor.png, from the user's Canva) bottom-right.
+    m = voice energy 0..1 -> talking bounce/sway. Works on a PIL RGB image in place; returns it."""
+    key = (h, who)
+    if key not in _DOC:
+        root = root or os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        src = Image.open(os.path.join(root, "character", "doctor.png" if who == "boy" else "doctor_girl.png")).convert("RGBA")
+        _DOC[key] = src.resize((int(src.width * h / src.height), h), Image.LANCZOS)
+    d = _DOC[key]
+    sq = 1 + 0.035 * m + 0.012 * math.sin(t * 3.1)
+    dd = d.resize((int(d.width / (sq ** .5)), int(d.height * sq)), Image.BILINEAR)
+    ang = 2.2 * math.sin(t * 1.7) + 4.0 * m * math.sin(t * 9)
+    dd = dd.rotate(ang, resample=Image.BICUBIC, expand=True)
+    x = W - 40 - dd.width if x is None else x
+    base = 1690 if y is None else y
+    hop = int(-abs(math.sin(t * 7)) * 14 * m)
+    sh = Image.new("RGBA", (d.width, 60), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse((20, 15, d.width - 20, 50), fill=(0, 0, 0, 110))
+    sh = sh.filter(ImageFilter.GaussianBlur(8))
+    im.paste(sh, (x + (dd.width - d.width) // 2, base - 35), sh)
+    im.paste(dd, (x, base - dd.height + hop), dd)
+    return im
+
+
 RED = (235, 70, 60)
 def _otext(d, xy, text, f, fill, stroke=8):
     d.text(xy, text, font=f, fill=fill, anchor="mm", direction="rtl", stroke_width=stroke, stroke_fill=(10, 14, 30))
