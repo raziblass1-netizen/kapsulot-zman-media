@@ -31,4 +31,5 @@
 SAMPLE | למה לישראלים כמעט אין אלרגיה לבוטנים – במבה (דוגמת פורמט שיחה: דוקטור + דוקטורית) | sample only, not for publishing | samples/bamba_dialogue/bamba_dialogue.mp4
 023 | נחשון וקסמן 1994 – 100,000 בכותל, נר אחד נוסף (ארוך, קול ברירת מחדל, סגנון 019) | ready (awaiting approval) | videos/023.mp4 (cover: videos/023/cover.jpg)
 024 | איך נוצרים עננים – ענן שוקל 100 פילים (דוקטור רוני, קול מקורי) | ready (awaiting approval) | videos/024.mp4 (cover: videos/024/cover.jpg)
+025 | אדווין בות' הציל את רוברט, הבן של לינקולן – האח של המתנקש (קצר, קפסולה מהירה, קול ברירת מחדל) | published 2026-12-13 | videos/025.mp4 (cover: videos/025/cover.jpg)
 EN001 | ENGLISH 3D sample: 1904 Olympic marathon (Lorz rode a car, Hicks given strychnine, Carvajal napped) – Blender 3D, English narration + captions, for an English YouTube channel | ready (awaiting approval, not uploaded) | videos/EN001.mp4 (cover: videos/EN001/cover.jpg)
