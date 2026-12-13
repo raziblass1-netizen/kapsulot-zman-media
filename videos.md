@@ -33,4 +33,4 @@ SAMPLE | למה לישראלים כמעט אין אלרגיה לבוטנים –
 024 | איך נוצרים עננים – ענן שוקל 100 פילים (דוקטור רוני, קול מקורי) | ready (awaiting approval) | videos/024.mp4 (cover: videos/024/cover.jpg)
 025 | אדווין בות' הציל את רוברט, הבן של לינקולן – האח של המתנקש (קצר, קפסולה מהירה, קול ברירת מחדל) | published 2026-12-13 (media 17972927592016345) | videos/025.mp4 (cover: videos/025/cover.jpg)
 EN001 | ENGLISH 3D sample: 1904 Olympic marathon (Lorz rode a car, Hicks given strychnine, Carvajal napped) – Blender 3D, English narration + captions, for an English YouTube channel | uploaded to YouTube 2026-12-13 (fjZOoggtxPA) | videos/EN001.mp4 (cover: videos/EN001/cover.jpg)
-026 | איתמר בן-אב"י – הילד שלא דיבר עד גיל 4, הניסוי של בן-יהודה ושיר הערש ברוסית 1882 (ארוך, קול ברירת מחדל, סגנון 019) | published 2026-12-13 | videos/026.mp4 (cover: videos/026/cover.jpg)
+026 | איתמר בן-אב"י – הילד שלא דיבר עד גיל 4, הניסוי של בן-יהודה ושיר הערש ברוסית 1882 (ארוך, קול ברירת מחדל, סגנון 019) | published 2026-12-13 (media 18037694360677153) | videos/026.mp4 (cover: videos/026/cover.jpg)
