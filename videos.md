@@ -35,3 +35,4 @@ SAMPLE | למה לישראלים כמעט אין אלרגיה לבוטנים –
 EN001 | ENGLISH 3D sample: 1904 Olympic marathon (Lorz rode a car, Hicks given strychnine, Carvajal napped) – Blender 3D, English narration + captions, for an English YouTube channel | uploaded to YouTube 2026-12-13 (fjZOoggtxPA) | videos/EN001.mp4 (cover: videos/EN001/cover.jpg)
 026 | איתמר בן-אב"י – הילד שלא דיבר עד גיל 4, הניסוי של בן-יהודה ושיר הערש ברוסית 1882 (ארוך, קול ברירת מחדל, סגנון 019) | published 2026-12-13 (media 18037694360677153) | videos/026.mp4 (cover: videos/026/cover.jpg)
 027 | ויולט ג'סופ – "מיס בלתי טביעה", שרדה את אולימפיק 1911, טיטאניק 1912 ובריטניק 1916 (קצר, קפסולה מהירה, קול ברירת מחדל) | published 2026-12-14 (media 18039965549882917) | videos/027.mp4 (cover: videos/027/cover.jpg)
+028 | סטניסלב פטרוב 1983 – חמישה טילים על המסך, והוא לא האמין (ארוך, קול ברירת מחדל, סגנון 019) | published 2026-12-14 | videos/028.mp4 (cover: videos/028/cover.jpg)
