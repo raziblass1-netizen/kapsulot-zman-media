@@ -10,6 +10,7 @@
 007 | המרתון האולימפי של 1904 – המנצח נסע באוטו (אנימציה + פרופסור, סדרה: שיאים מטורפים) | published 2026-12-06 | videos/007.mp4 (cover: videos/007/cover.jpg)
 008 | פיצת הביטקוין 2010 (קצר, קפסולה מהירה) | published 2026-12-06 | videos/008.mp4 (cover: videos/008/cover.jpg)
 009 | 30 בפברואר 1712 בשבדיה (קצר) | published 2026-12-07 | videos/009.mp4 (cover: videos/009/cover.jpg)
+009-3D | 30 בפברואר 1712 – גרסת תלת מימד | published 2026-12-18 | videos/009_3d.mp4 (cover: videos/009/cover_3d.jpg) | IG media 18125127494095957
 010 | שוד היהלומים באנטוורפן 2003 והכריך (ארוך, השודים הכי מטורפים) | published 2026-12-07 | videos/010.mp4 (cover: videos/010/cover.jpg)
 011 | הצונאמי של 2004 – קו פי פי וטילי סמית' (ארוך, אסונות שלא שכחנו) | published 2026-12-08 | videos/011.mp4 (cover: videos/011/cover.jpg)
 
