@@ -6,4 +6,4 @@ DESCRIPTION:
 
 #shorts #היסטוריה #אלקטרז
 TAGS: אלקטרז, Alcatraz, הבריחה מאלקטרז, היסטוריה, קפסולות זמן, פרנק מוריס, האחים אנגלין, shorts
-STATUS: waiting for Razi's approval (sent 2026-12-18). Upload 2026-12-19 after 08:00Z only after a yes.
+STATUS: APPROVED by Razi 2026-12-18 17:10Z ("סבבי מעולה"). Upload 2026-12-19 right after 08:00Z (before the 11:07Z auto-upload), public, with this title/description, video_url pinned to commit 33b842ff75a92bd2e4507b674cac65a86f4d1b74.
