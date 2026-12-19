@@ -5,7 +5,7 @@ Usage:
 
 CATEGORY: animals | money | fitness | world | flags | life | general | history
 --icon: any build_video_mascot prop (elephant, bird, pig, rabbit, sheep, globe, lightbulb, clock, crown,
-        castle, ship, scroll, tree, question, ...) or one of: coins, dumbbell, heart, brain, plane.
+        castle, ship, scroll, tree, question, ...) or one of: coins, dumbbell, heart, brain, plane, pyramid.
 --flag: flag drawing spec for the flags category, e.g.
         "h:#000000,#DD0000,#FFCE00"  (horizontal stripes, top->bottom)
         "v:#0055A4,#FFFFFF,#EF4135"  (vertical stripes, left->right)
@@ -67,6 +67,14 @@ def draw_icon(d, name, cx, cy, acc):
         d.polygon([(cx - 220, cy + 10), (cx + 200, cy - 20), (cx + 230, cy), (cx + 200, cy + 20)], fill=WHITE)
         d.polygon([(cx - 20, cy), (cx + 60, cy - 160), (cx + 100, cy - 160), (cx + 60, cy)], fill=(220, 225, 235))
         d.polygon([(cx - 20, cy + 10), (cx + 60, cy + 150), (cx + 100, cy + 150), (cx + 60, cy + 10)], fill=(220, 225, 235))
+    elif name == "pyramid":
+        top, base = (cx, cy - 190), cy + 150
+        d.polygon([top, (cx - 270, base), (cx, base)], fill=(232, 196, 120))
+        d.polygon([top, (cx, base), (cx + 270, base)], fill=(186, 146, 78))
+        for k in range(1, 6):
+            y = top[1] + (base - top[1]) * k / 6; hw = 270 * k / 6
+            d.line((cx - hw, y, cx + hw, y), fill=(150, 112, 55), width=3)
+        d.rectangle((cx - 300, base, cx + 300, base + 14), fill=(210, 175, 110))
     else:
         prop(d, name, cx, cy, 1.9, 0.0)
 
