@@ -5,7 +5,7 @@ Usage:
 
 CATEGORY: animals | money | fitness | world | flags | life | general | history
 --icon: any build_video_mascot prop (elephant, bird, pig, rabbit, sheep, globe, lightbulb, clock, crown,
-        castle, ship, scroll, tree, question, ...) or one of: coins, dumbbell, heart, brain, plane, pyramid.
+        castle, ship, scroll, tree, question, ...) or one of: coins, dumbbell, heart, brain, plane, pyramid, owl.
 --flag: flag drawing spec for the flags category, e.g.
         "h:#000000,#DD0000,#FFCE00"  (horizontal stripes, top->bottom)
         "v:#0055A4,#FFFFFF,#EF4135"  (vertical stripes, left->right)
@@ -75,6 +75,28 @@ def draw_icon(d, name, cx, cy, acc):
             y = top[1] + (base - top[1]) * k / 6; hw = 270 * k / 6
             d.line((cx - hw, y, cx + hw, y), fill=(150, 112, 55), width=3)
         d.rectangle((cx - 300, base, cx + 300, base + 14), fill=(210, 175, 110))
+    elif name == "owl":
+        br, lt, dk = (120, 86, 54), (214, 186, 140), (70, 48, 30)
+        d.ellipse((cx - 170, cy - 60, cx + 170, cy + 230), fill=br)            # body
+        d.ellipse((cx - 105, cy + 20, cx + 105, cy + 210), fill=lt)            # belly
+        for r in range(3):
+            for k in range(-2, 3):
+                x, y = cx + k * 34, cy + 70 + r * 40
+                d.arc((x - 14, y - 10, x + 14, y + 14), 20, 160, fill=dk, width=4)
+        d.polygon([(cx - 165, cy - 160), (cx - 120, cy - 250), (cx - 70, cy - 170)], fill=br)  # ear tufts
+        d.polygon([(cx + 165, cy - 160), (cx + 120, cy - 250), (cx + 70, cy - 170)], fill=br)
+        d.ellipse((cx - 175, cy - 210, cx + 175, cy + 40), fill=br)            # head
+        for sx in (-1, 1):
+            ex = cx + sx * 78
+            d.ellipse((ex - 68, cy - 150, ex + 68, cy - 14), fill=lt)
+            d.ellipse((ex - 44, cy - 126, ex + 44, cy - 38), fill=(255, 200, 40))
+            d.ellipse((ex - 24, cy - 106, ex + 24, cy - 58), fill=(20, 20, 30))
+            d.ellipse((ex - 14, cy - 100, ex - 2, cy - 88), fill=WHITE)
+        d.polygon([(cx - 20, cy - 30), (cx + 20, cy - 30), (cx, cy + 15)], fill=(240, 170, 50))  # beak
+        for sx in (-1, 1):
+            for k in (-1, 0, 1):
+                x = cx + sx * 55 + k * 18
+                d.line((x, cy + 222, x + k * 6, cy + 250), fill=(240, 170, 50), width=8)
     else:
         prop(d, name, cx, cy, 1.9, 0.0)
 
