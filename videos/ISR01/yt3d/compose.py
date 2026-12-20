@@ -11,6 +11,7 @@ GOLD = (255, 196, 40); NAVY = (14, 20, 44); RED = (215, 35, 35); WHITE = (255, 2
 DUR = {int(k): v for k, v in json.load(open(f"{ROOT}/scripts/durs.json")).items()}
 LEAD = {k: (0.0 if k == 1 else 0.15) for k in DUR}
 TEMPO = 1.12
+DUO = "/home/claude/isr01/duo"
 TEXT = {
     1: "ישראל גנבה את ספינות המלחמה של עצמה!",
     2: "זה היה ב-1969, בנמל שרבורג. ישראל הזמינה שם ספינות טילים, ושילמה עליהן. אבל נשיא צרפת, שארל דה גול, הטיל אמברגו: אף נשק לא יוצא לישראל.",
@@ -153,6 +154,12 @@ def frame(k, fi, n):
             if kind == "big": draw_big(img, txt, lt - a0)
             elif kind == "tag": draw_tag(img, txt, lt - a0, ys["tag"], GOLD, NAVY)
             else: draw_tag(img, txt, lt - a0, ys["red"], RED, WHITE)
+    if DUO:
+        gi = sum(int(round(DUR[kk] * FPS)) for kk in DUR if kk < k) + fi
+        dp = f"{DUO}/{gi + 1:05d}.png"
+        if os.path.exists(dp):
+            ov = Image.open(dp).convert("RGBA").resize((560, 485), Image.LANCZOS)
+            img.alpha_composite(ov, (-20, H - 485))
     s, age = sub_at(k, lt)
     if s: draw_sub(img, s, age)
     # dip to white flash on cut
