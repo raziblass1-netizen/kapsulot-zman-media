@@ -3,7 +3,7 @@
 Usage:
   python3 tools/fact_story.py OUT.jpg CATEGORY "FACT TEXT" ["SMALL LINE"] [--icon NAME] [--flag SPEC]
 
-CATEGORY: animals | money | fitness | world | flags | life | general | history
+CATEGORY: animals | money | fitness | world | flags | life | general | history | football (pitch lines, use --icon ball)
 --icon: any build_video_mascot prop (elephant, bird, pig, rabbit, sheep, globe, lightbulb, clock, crown,
         castle, ship, scroll, tree, question, ...) or one of: coins, dumbbell, heart, brain, plane, pyramid, owl.
 --flag: flag drawing spec for the flags category, e.g.
@@ -28,6 +28,7 @@ THEMES = {  # top, bottom, accent, label
     "life":    ((70, 30, 100), (30, 12, 48), (210, 160, 255), "החיים"),
     "general": ((20, 70, 90), (8, 30, 42), (110, 220, 230), "ידע כללי"),
     "history": ((25, 38, 70), (10, 16, 34), (233, 185, 73), "היסטוריה"),
+    "football": ((22, 96, 52), (8, 40, 22), (170, 255, 150), "כדורגל"),
 }
 
 def hexc(h):
@@ -46,6 +47,19 @@ def draw_flag(d, spec, cx, cy, w=560, h=373):
     d.rectangle((x0, y0, x0 + w, y0 + h), outline=(255, 255, 255), width=6)
 
 def draw_icon(d, name, cx, cy, acc):
+    if name == "ball":
+        r = 190
+        d.ellipse((cx - r + 18, cy - r + 30, cx + r + 18, cy + r + 30), fill=(0, 0, 0))
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(250, 250, 250), outline=(30, 30, 35), width=8)
+        pent = lambda x, y, s_, a0: [(x + s_ * math.cos(a0 + k * 2 * math.pi / 5), y + s_ * math.sin(a0 + k * 2 * math.pi / 5)) for k in range(5)]
+        d.polygon(pent(cx, cy, 58, -math.pi / 2), fill=(25, 25, 30))
+        for k in range(5):
+            a = -math.pi / 2 + k * 2 * math.pi / 5
+            px, py = cx + math.cos(a) * 140, cy + math.sin(a) * 140
+            d.line((cx + math.cos(a) * 58, cy + math.sin(a) * 58, px, py), fill=(30, 30, 35), width=8)
+            d.polygon(pent(px, py, 44, a + math.pi), fill=(25, 25, 30))
+        d.ellipse((cx - 120, cy - 150, cx - 40, cy - 90), fill=(255, 255, 255))
+        return
     if name == "coins":
         for i in range(5):
             y = cy + 110 - i * 45
@@ -107,9 +121,19 @@ def make(out, cat, fact, small="", icon=None, flag=None):
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(glow)
     gd.ellipse((W / 2 - 360, 450, W / 2 + 360, 1150), fill=acc + (70,))
     glow = glow.filter(ImageFilter.GaussianBlur(90)); im.paste(glow, (0, 0), glow); d = ImageDraw.Draw(im)
-    for yy in range(0, H, 60):
-        for xx in range(30 * ((yy // 60) % 2), W, 60):
-            d.ellipse((xx - 2, yy - 2, xx + 2, yy + 2), fill=tuple(min(255, c + 18) for c in bot))
+    if cat == "football":  # mown stripes + pitch lines
+        for i in range(0, H, 160):
+            d.rectangle((0, i, W, i + 80), fill=tuple(min(255, c + 10) for c in bot) + (0,)[:0])
+        lc = (200, 240, 200)
+        d.line((0, 960, W, 960), fill=lc, width=5); d.ellipse((W / 2 - 230, 730, W / 2 + 230, 1190), outline=lc, width=5)
+        d.rectangle((W / 2 - 300, -10, W / 2 + 300, 230), outline=lc, width=5); d.rectangle((W / 2 - 300, 1760, W / 2 + 300, H + 10), outline=lc, width=5)
+        glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(glow)
+        for x in (0, W): gd.ellipse((x - 300, -300, x + 300, 300), fill=(255, 255, 230, 70))
+        glow = glow.filter(ImageFilter.GaussianBlur(80)); im.paste(glow, (0, 0), glow); d = ImageDraw.Draw(im)
+    else:
+        for yy in range(0, H, 60):
+            for xx in range(30 * ((yy // 60) % 2), W, 60):
+                d.ellipse((xx - 2, yy - 2, xx + 2, yy + 2), fill=tuple(min(255, c + 18) for c in bot))
     # header: brand + category chip
     d.text((W / 2, 330), "קפסולות זמן", font=ImageFont.truetype(FB, 46), fill=GOLD, anchor="mm", direction="rtl")
     f = ImageFont.truetype(FB, 44); w = d.textlength(label, font=f) + 70
