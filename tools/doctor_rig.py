@@ -72,6 +72,17 @@ def _load(who, prop, h):
             for (ox, oy, a, b) in ((-20, -15, 26, 18), (18, 10, 22, 26), (-8, 28, 16, 10)):
                 d.ellipse((cx + ox - a, cy + oy - b, cx + ox + a, cy + oy + b), fill=(80, 170, 90, 255))
             d.line((gx + 6, gy + 18, cx, cy + rr), fill=(200, 160, 60, 255), width=10)
+        elif prop == "ball":  # classic black-and-white football
+            import math as _m
+            cx, cy, rr = (fx0 + fx1) / 2, fy0 + 58, 50
+            d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=(250, 250, 250, 255), outline=(40, 40, 45, 255), width=4)
+            pent = lambda x, y, s, a0: [(x + s * _m.cos(a0 + k * 2 * _m.pi / 5), y + s * _m.sin(a0 + k * 2 * _m.pi / 5)) for k in range(5)]
+            d.polygon(pent(cx, cy, 16, -_m.pi / 2), fill=(30, 30, 35, 255))
+            for k in range(5):
+                a = -_m.pi / 2 + k * 2 * _m.pi / 5
+                px_, py_ = cx + _m.cos(a) * 38, cy + _m.sin(a) * 38
+                d.line((cx + _m.cos(a) * 16, cy + _m.sin(a) * 16, px_, py_), fill=(40, 40, 45, 255), width=3)
+                d.polygon(pent(px_, py_, 11, a + _m.pi), fill=(30, 30, 35, 255))
         # redraw only the dark glove on top so the hand holds the prop
         out.paste(glove, (gx - 34, gy - 44), gm)
         return out
