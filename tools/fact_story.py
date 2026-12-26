@@ -10,6 +10,7 @@ CATEGORY: animals | money | fitness | world | flags | life | general | history |
         "h:#000000,#DD0000,#FFCE00"  (horizontal stripes, top->bottom)
         "v:#0055A4,#FFFFFF,#EF4135"  (vertical stripes, left->right)
         "c:#FFFFFF,#BC002D"          (field colour, centred circle colour – Japan)
+--poll: poll/question story – badge "שאלה!" instead of "הידעתם?" and a reply-to-story footer.
 Text is kept inside Instagram's story safe zone (y 300-1700). Hebrew only in the text, no emoji (they render as boxes). Raises "TEXT TOO LONG" if it doesn't fit.
 """
 import os, sys, math
@@ -114,7 +115,7 @@ def draw_icon(d, name, cx, cy, acc):
     else:
         prop(d, name, cx, cy, 1.9, 0.0)
 
-def make(out, cat, fact, small="", icon=None, flag=None):
+def make(out, cat, fact, small="", icon=None, flag=None, poll=False):
     top, bot, acc, label = THEMES[cat]
     im = vgrad(top, bot); d = ImageDraw.Draw(im)
     # soft glow + dotted texture
@@ -146,7 +147,7 @@ def make(out, cat, fact, small="", icon=None, flag=None):
     # "הידעתם?" ribbon
     fr = ImageFont.truetype(FB, 64)
     d.rounded_rectangle((W / 2 - 210, 1040, W / 2 + 210, 1140), radius=50, fill=WHITE)
-    d.text((W / 2, 1090), "הידעתם?", font=fr, fill=bot, anchor="mm", direction="rtl")
+    d.text((W / 2, 1090), "שאלה!" if poll else "הידעתם?", font=fr, fill=bot, anchor="mm", direction="rtl")
     # fact text
     size = 78
     while True:
@@ -164,11 +165,13 @@ def make(out, cat, fact, small="", icon=None, flag=None):
         if y > 1600: raise SystemExit("TEXT TOO LONG")
     # footer
     d.line((W / 2 - 160, 1630, W / 2 + 160, 1630), fill=acc, width=3)
-    d.text((W / 2, 1680), "שלחו למישהו שלא ידע את זה", font=ImageFont.truetype(FR, 42), fill=WHITE, anchor="mm", direction="rtl")
+    d.text((W / 2, 1680), "ענו בתגובה לסטורי" if poll else "שלחו למישהו שלא ידע את זה", font=ImageFont.truetype(FR, 42), fill=WHITE, anchor="mm", direction="rtl")
     im.convert("RGB").save(out, quality=92)
 
 if __name__ == "__main__":
     a = sys.argv[1:]; icon = flag = None
+    poll = "--poll" in a
+    if poll: a.remove("--poll")
     if "--icon" in a: i = a.index("--icon"); icon = a[i + 1]; del a[i:i + 2]
     if "--flag" in a: i = a.index("--flag"); flag = a[i + 1]; del a[i:i + 2]
-    make(a[0], a[1], a[2], a[3] if len(a) > 3 else "", icon, flag)
+    make(a[0], a[1], a[2], a[3] if len(a) > 3 else "", icon, flag, poll)
