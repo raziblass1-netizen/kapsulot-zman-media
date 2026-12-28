@@ -1,4 +1,4 @@
-"""Bog tells a match, with a live scoreboard: python derby.py VOICE.mp3 OUT.mp4 [frames 3,60,... | A-B]. Picture only is driven by the voice; the voice file is not changed."""
+"""Bog tells a match, with a live scoreboard: python derby.py VOICE.mp3 OUT.mp4 [frames 3,60,... | A-B OLD.mp4]. Picture only is driven by the voice; the voice file is not changed."""
 import sys,os,numpy as np,cv2,subprocess; os.environ.setdefault("BOG_TOP","96"); HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); cv2.setNumThreads(1)
 from multiprocessing import Pool
 from PIL import Image,ImageDraw,ImageFont,features
@@ -74,9 +74,9 @@ def board(sc,name,side,flash,fin):
         w=d.textlength(lab,font=s)+110; c=(1345 if side==0 else 375) if not fin else 860; col=(RED if side==0 else YEL) if not fin else (240,240,245); d.rounded_rectangle((c-w/2,236,c+w/2,346),26,fill=col+(255,)); put(d,c+(w-110)/2,240,lab,s,fill="white" if side==0 and not fin else (12,14,24))
     return np.asarray(im.resize((860,220),Image.LANCZOS))
 def bd(t):
-    if not (3.36<=t<15.35 or 18.26<=t<27.95): return None
+    if not (6.5<=t<15.35 or 18.26<=t<27.95): return None
     n=[g for g in G if g[0]<=t]; sc=(sum(g[1]==0 for g in n),sum(g[1]==1 for g in n)); last=n[-1] if n else None; age=t-last[0] if last else 9; fin=t>=24.6
-    return board(sc,last[2] if last and age<2.6 else "",last[1] if last else 0,round(max(0,1-age/.9),2) if last else 0,fin),min(1,(t-3.36)/.18 if t<18 else (t-18.26)/.12),age
+    return board(sc,last[2] if last and age<2.6 else "",last[1] if last else 0,round(max(0,1-age/.9),2) if last else 0,fin),min(1,(t-6.5)/.15 if t<18 else (t-18.26)/.12),age
 SH=[(0,3.33,1150,1085,1),(3.33,8.58,1440,1400,0),(8.58,15.35,1400,1440,0),(15.35,18.26,1120,1050,1),(18.26,24.6,1440,1375,0),(24.6,27.95,1375,1360,0),(27.95,33.6,1160,1040,1)]
 vg=None
 def one(i):
@@ -106,7 +106,11 @@ if __name__=="__main__":
     if "," in a:
         with Pool(4) as p: fr=[np.frombuffer(x,np.uint8).reshape(1920,1080,3) for x in p.map(one,[int(float(v)*FPS) for v in a.split(",")])]
         cv2.imwrite(sys.argv[2].replace(".jpg","_first.jpg"),fr[0],[1,93]); cv2.imwrite(sys.argv[2],np.hstack([cv2.resize(x,(480,853),interpolation=cv2.INTER_AREA) for x in fr])); sys.exit()
+    A,B=(int(float(v)*FPS) for v in a.split("-")) if "-" in a else (0,N); old=cv2.VideoCapture(sys.argv[4]) if "-" in a else None      # A-B OLD.mp4: redraw only these seconds
     P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","30","-i","-","-c:v","libx264","-crf","16","-preset","medium","-pix_fmt","yuv420p",sys.argv[2]],stdin=subprocess.PIPE)
     with Pool(4) as p:
-        for b in p.imap(one,range(N),chunksize=2): P.stdin.write(b)
+        new=p.imap(one,range(A,B),chunksize=2)
+        for i in range(N):
+            if old: _,fr=old.read()
+            P.stdin.write(next(new) if A<=i<B else fr.tobytes())
     P.stdin.close(); P.wait(); print("ok")
