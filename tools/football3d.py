@@ -11,9 +11,10 @@ import os, sys, math
 import numpy as np, cv2
 from numba import njit, prange
 from PIL import Image, ImageDraw, ImageFont
-ROOT = os.environ.get("KAPSULOT_ROOT", "/home/user/kapsulot-zman-media")
+ROOT = os.environ.get("KAPSULOT_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from anim_lib import W, H, FB, ease
+import atmosphere
 V = lambda *a: np.array(a, np.float64)
 nrm = lambda v: v / (np.linalg.norm(v) + 1e-9)
 def rx(a): c, s = math.cos(a), math.sin(a); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
@@ -161,6 +162,12 @@ def _sdf(pr, x, y, z):
 def _ss(a, b, x): x = min(1., max(0., (x - a) / (b - a))); return x * x * (3 - 2 * x)
 
 @njit(fastmath=True, cache=True)
+def _ggx(nl, nv, nh, vh, ro, f0):
+    """Cook-Torrance specular x n.l"""
+    if nl <= 0: return 0.
+    a2 = ro ** 4; d = a2 / (math.pi * (nh * nh * (a2 - 1) + 1) ** 2); k = (ro + 1) ** 2 / 8; g = 1 / ((nl * (1 - k) + k) * (nv * (1 - k) + k)); return min(8., d * g * .25 * nl * math.pi) * (f0 + (1 - f0) * (1 - vh) ** 5)
+
+@njit(fastmath=True, cache=True)
 def _seg(x, y, x0, y0, x1, y1):
     bx = x1 - x0; by = y1 - y0; h = min(1., max(0., ((x - x0) * bx + (y - y0) * by) / (bx * bx + by * by))); return math.hypot(x - x0 - bx * h, y - y0 - by * h)
 
@@ -280,12 +287,12 @@ def _trace(pr, cols, bc, br, O, F, R, U, K, x0, y0, x1, y1, W_, H_, KEY, RIM, am
             wr = .22 if (mat == 0 or mat == 6 or mat == 7) else .08; df = max(0., (kd + wr) / (1 + wr)) * (sh if kd > 0 else 1.)
             q1, _m = _sdf(pr, X + nx * .05, Y + ny * .05, Z + nz * .05); q2, _m = _sdf(pr, X + nx * .13, Y + ny * .13, Z + nz * .13); ao = min(1., max(0., 1 - 5.5 * (.05 - q1) - 1.9 * (.13 - q2))); ao = .25 + .75 * ao
             nv = max(0., -(nx * dx + ny * dy + nz * dz)); fr = (1 - nv) ** 3; rd = max(0., nx * RIM[0] + ny * RIM[1] + nz * RIM[2])
-            hx = KEY[0] - dx; hy = KEY[1] - dy; hz = KEY[2] - dz; L = math.sqrt(hx * hx + hy * hy + hz * hz); sp = max(0., (nx * hx + ny * hy + nz * hz) / L); sp1 = sheen * sp ** pw * sh + gloss * .8 * sp ** 120
+            hx = KEY[0] - dx; hy = KEY[1] - dy; hz = KEY[2] - dz; L = math.sqrt(hx * hx + hy * hy + hz * hz); sp = max(0., (nx * hx + ny * hy + nz * hz) / L); ro = .16 if gloss > .4 else (.30 if mat == 4 else (.42 if mat == 5 else (.50 if mat == 0 or mat == 6 or mat == 7 else .72))); sp1 = _ggx(max(0., kd), max(.05, nv), sp, max(0., (KEY[0] * hx + KEY[1] * hy + KEY[2] * hz) / L), ro, .04) * sh
             up = .5 + .5 * ny
             for q_ in range(3):
                 gr = (.05, .16, .05)[q_]; A = amb[q_] * (.35 + .65 * up) * 1. + gr * (1 - up) * .9
                 ss = (.13, .02, .01)[q_] * wr * 4 * max(0., 1 - abs(kd) * 2.5) if wr > .2 else 0.
-                out[j, i, q_] = c[q_] * (kc[q_] * df + A * ao + ss) + rc[q_] * (rd * (.25 * c[q_] + .10) + fr * rd * .9 + fr * .05) * ao + sp1 * kc[q_] * .5
+                out[j, i, q_] = c[q_] * (kc[q_] * df + A * ao + ss) + rc[q_] * (rd * (.25 * c[q_] + .10) + fr * rd * .9 + fr * .05) * ao + sp1 * kc[q_] * .9
             out[j, i, 3] = al
     return out
 
@@ -325,7 +332,7 @@ def _noi(n, u, v):
     return (n[iv, iu] * (1 - fu) + n[iv, a] * fu) * (1 - fv) + (n[b, iu] * (1 - fu) + n[b, a] * fu) * fv
 
 @njit(fastmath=True, cache=True, parallel=True)
-def _bg(O, F, R, U, K, W_, H_, tex, nz, day, sky0, sky1, grass, KEY, blobs, step, t):
+def _bg(O, F, R, U, K, W_, H_, tex, nz, day, sky0, sky1, grass, KEY, blobs, step, t, jump):
     h = H_ // step; w = W_ // step; out = np.zeros((h, w, 3), np.float32); dep = np.zeros((h, w), np.float32)
     fw = np.array([[1., 0, 40.], [-1., 0, 40.], [0, -1., 9.], [0, 1., 114.]])
     for j in prange(h):
@@ -367,7 +374,7 @@ def _bg(O, F, R, U, K, W_, H_, tex, nz, day, sky0, sky1, grass, KEY, blobs, step
                 if abs(de) > 1e-6:
                     t2 = (O[1] - 1.35 - .62 * no) / de; s = no + nd * t2
                     if t2 > 0 and t2 < T and s > 0 and s < 26:
-                        T = t2; uu = (O[2] + dz * t2) if k < 2 else (O[0] + dx * t2); fp = t2 * step / K * 40; fu = (uu % 28) * 40; fv = (26 - s) * 40 - 1; iu = min(1119, int(fu)); iv = min(1039, max(0, int(fv)))
+                        T = t2; uu = (O[2] + dz * t2) if k < 2 else (O[0] + dx * t2); fp = t2 * step / K * 40; fu = (uu % 28) * 40; se = math.floor(uu / .56); rw = math.floor(s / .82); hq = math.sin(se * 12.9898 + rw * 78.233 + k * 37.7) * 43758.5453; hq -= math.floor(hq); fv = (26 - s) * 40 - 1 + (9. * jump * max(0., math.sin(t * (6.5 + 2 * hq) + hq * 6.28)) if hq > .35 else 1.5 * math.sin(t * 2 + hq * 6.28)); iu = min(1119, int(fu)); iv = min(1039, max(0, int(fv)))
                         lv = min(1.999, max(0., (math.log(max(fp, 1.)) / math.log(2.)) * .75)); l0 = int(lv); fr = lv - l0; l1 = min(2, l0 + 1); sh = (1.15 - .028 * s) * (1. if abs(s - 12.5) > .5 else .3)
                         r = (tex[l0, iv, iu, 0] * (1 - fr) + tex[l1, iv, iu, 0] * fr) * sh; g = (tex[l0, iv, iu, 1] * (1 - fr) + tex[l1, iv, iu, 1] * fr) * sh; b = (tex[l0, iv, iu, 2] * (1 - fr) + tex[l1, iv, iu, 2] * fr) * sh
                         cu = int(uu / 1.12) * 37 + int(s / .82) * 911 + k * 77 + int(t * 9) * 5113; hsh = math.sin(cu * 12.9898) * 43758.5453; hsh -= math.floor(hsh)
@@ -464,18 +471,22 @@ LOOKS = {  # sky low, sky high, grass, ambient, key colour, rim colour, day
     "sunset": ((.62, .27, .15), (.06, .07, .20), (.035, .150, .022), (.27, .25, .36), (1.75, 1.12, .62), (1.5, .75, .35), .6),
     "day": ((.42, .62, .85), (.09, .26, .66), (.060, .215, .025), (.40, .46, .55), (1.65, 1.52, 1.28), (.55, .62, .75), 1.),
 }
+SKY = {"sunset": dict(tint=(1.25, .80, .62), k=.75), "day": dict(tint=(.92, .98, 1.08), k=1.0)}
 FACES = dict(smile=0, wow=1, joy=2, focus=3, sad=4)
 CROWD = ((220, 60, 50), (240, 240, 245), (40, 90, 200), (235, 190, 60), (30, 35, 50), (90, 95, 110))
 def _num(s):
     im = Image.new("L", (160, 160), 0); d = ImageDraw.Draw(im); d.text((80, 80), s, font=ImageFont.truetype(FB, 128 if len(s) < 3 else 90), fill=255, anchor="mm"); return np.array(im, np.float32) / 255
-def render(cam, players=(), ball=None, spin=(0, 0, 0), look="night", goal=True, hit=None, bulge=0., net_blur=0., crowd=CROWD, t=0., key_side=-1, ball_trail=(), extra=None):
+def render(cam, players=(), ball=None, spin=(0, 0, 0), look="night", goal=True, hit=None, bulge=0., net_blur=0., crowd=CROWD, t=0., key_side=-1, ball_trail=(), extra=None, jump=.6, sun=.4):
     """extra(img_rgb_float_linear, cam) is called after the players, for props (cards, trophy...)."""
     s0, s1, gr, amb, kc, rc, day = (np.array(q, np.float64) if isinstance(q, tuple) else q for q in LOOKS[look])
     if crowd not in _T: _T[crowd] = _crowd_tex(crowd)
     fl = nrm(cam.f * V(1, 0, 1)); KEY = nrm(cam.r * .62 * key_side + V(0, 1.0, 0) - fl * .70); RIM = nrm(-cam.r * .75 * key_side + V(0, .55, 0) + fl * .85)
     bl = [(p.prims[p.prims[:, 1] == BOOT][q, 3], p.prims[p.prims[:, 1] == BOOT][q, 5], .20 * p.scale, .75 * max(0., 1 - 2.2 * (p.prims[p.prims[:, 1] == BOOT][q, 4] - .05))) for p in players for q in (0, 2)]
     if ball is not None: bl.append((ball[0], ball[2], .13, .8 * max(0, 1 - ball[1] / 1.2)))
-    lin, dep = _bg(cam.o, cam.f, cam.r, cam.u, cam.k, W, H, _T[crowd], _noise(), day, s0, s1, gr, KEY, np.array(bl or [(0, 0, 1, 0)], np.float64), 1, t)
+    lin, dep = _bg(cam.o, cam.f, cam.r, cam.u, cam.k, W, H, _T[crowd], _noise(), day, s0, s1, gr, KEY, np.array(bl or [(0, 0, 1, 0)], np.float64), 1, t, float(jump))
+    if day > .4:      # real sky behind the stands: scattering + volumetric clouds
+        sky = dep > 9e4
+        if sky.any(): bg = atmosphere.background(cam, W, H, t, turn=sun, **SKY[look]); lin = np.where(sky[..., None], bg, lin)
     if cam.blur:
         foc = min([(p.bc - cam.o) @ cam.f for p in players] or [10.]); m = np.clip((dep - foc * 1.5) / (foc * 2.5 + 4), 0, 1)[..., None]
         sm = cv2.resize(lin, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); sm = cv2.resize(cv2.GaussianBlur(np.minimum(sm, 5), (0, 0), cam.blur / 2), (W, H)); lin = lin * (1 - m) + sm * m
