@@ -12,7 +12,7 @@ _o=cv2.imread(D+"hero.jpg"); _o=cv2.resize(_o,(I.shape[1],I.shape[0]),interpolat
 I=(I*(1-_q)+cv2.GaussianBlur(_o,(0,0),1.6)*_q).astype(np.uint8)                       # coat: sharpening had turned the fleece into worms, so mix the original back
 _x=2012; _b=cv2.GaussianBlur(I[:,_x-80:],(0,0),7).astype(np.float32); _r=np.clip((np.arange(_b.shape[1])-80)/14.,0,1)[None,:,None]*np.clip((2010-np.arange(I.shape[0]))/60.,0,1)[:,None,None]; I[:,_x-80:]=(I[:,_x-80:]*(1-_r)+_b*_r).astype(np.uint8)      # stadium out of focus
 I=_flag(I); L=np.load(D+"lm.npy")*2+np.array([180,150])*4          # landmarks in 4x picture coordinates
-OX,OY,OW,OH=560,480,1960,2840                                                             # working window (9:16 capable), 4x pixels
+TOP=int(os.environ.get("BOG_TOP","480")); OX,OY,OW,OH=560,TOP,1960,3320-TOP                                                             # working window (9:16 capable), 4x pixels
 F0=I[OY:OY+OH,OX:OX+OW].astype(np.float32)/255.; L=L-np.array([OX,OY]); K=.5; F0=cv2.resize(F0,None,fx=K*1.6,fy=K*1.6,interpolation=cv2.INTER_AREA); L=L*K*1.6; H,W=F0.shape[:2]; R=K*1.6*2      # R = px per unit of the 2x map used for tuning
 Y,X=np.mgrid[0:H,0:W].astype(np.float32)
 a,b=L[61],L[291]; mc=(a+b)/2; ux=(b-a)/np.linalg.norm(b-a); vy=np.array([-ux[1],ux[0]]); wm=np.linalg.norm(b-a)/2; U=((X-mc[0])*ux[0]+(Y-mc[1])*ux[1]).astype(np.float32); V=((X-mc[0])*vy[0]+(Y-mc[1])*vy[1]).astype(np.float32)
@@ -34,7 +34,7 @@ _w=cv2.GaussianBlur(cv2.dilate(HA,np.ones((33,33))),(0,0),4)[...,None]; _up=np.c
 body=np.clip((Y-T((0,560))[1])/(200*R),0,1).astype(np.float32)
 # window glass: where the crowd is
 hs=cv2.cvtColor((F0*255).astype(np.uint8),cv2.COLOR_BGR2HSV)
-x0=T((640,0))[0]; y1=T((0,410))[1]; CR=((X>x0)&(Y<y1)).astype(np.float32); CR=cv2.GaussianBlur(CR,(0,0),3)*1.; rs=np.random.default_rng(3); PH=cv2.resize(rs.uniform(0,6.28,(H//int(6*R)+1,W//int(6*R)+1)).astype(np.float32),(W,H),interpolation=cv2.INTER_NEAREST)
+x0=T((640,0))[0]; y1=T((0,410))[1]; CR=((X>x0)&(Y<y1)&(Y>(480-TOP)*K*1.6+(60 if TOP<480 else -1))).astype(np.float32); CR=cv2.GaussianBlur(CR,(0,0),3)*1.; rs=np.random.default_rng(3); PH=cv2.resize(rs.uniform(0,6.28,(H//int(26*R)+1,W//int(26*R)+1)).astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC)
 def frame(t,o=0.,wide=0.,b=0.,sm=0.,br=(0.,0.),nod=0.,gaze=0.):
     sx,sy=X.copy(),Y.copy()
     an=np.radians(1.1*np.sin(t*1.15)+.7*np.sin(t*2.3+1)+nod*1.6); dx,dy=(2.2*np.sin(t*.8))*R,(1.5*np.sin(t*1.9)+nod*4)*R; px,py=X-piv[0],Y-piv[1]
@@ -56,6 +56,6 @@ def frame(t,o=0.,wide=0.,b=0.,sm=0.,br=(0.,0.),nod=0.,gaze=0.):
     if g>1.5*R:
         r=v-(ml-up); gap=np.maximum(up+dl(ml),1e-3); f=np.clip(r/np.maximum(gap,6*R),0,1); m=cv2.GaussianBlur(ins.astype(np.float32),(0,0),.7*R); c=np.zeros((H,W,3),np.float32)+np.array([.016,.018,.060],np.float32)
         tg=np.clip((f-.60)/.18,0,1)*np.exp(-(u/(w*.62))**4); c=c*(1-tg[...,None])+np.array([.15,.16,.42],np.float32)*tg[...,None]*(.7+.3*f[...,None])
-        th=np.clip((g/R-6)/9,0,1)*np.clip((12*R-r-(u/w)**2*5*R)/(1.6*R),0,1)*np.clip((w*.88-abs(u))/(6*R),0,1)*np.clip(g/(9*R),0,1); gp=1-.13*np.exp(-((np.mod(u/R+6,12)-6)/.8)**2); tc=np.array([.47,.66,.82],np.float32)*((1-.4*(u/w)**2)*(.60+.40*np.clip(r/(7*R),0,1))*gp)[...,None]; c=c*(1-th[...,None])+tc*th[...,None]; c*=(.5+.5*np.clip(1-abs(u/w)**3,0,1))[...,None]; im=im*(1-m[...,None])+c*m[...,None]
+        th=np.clip((g/R-9)/8,0,1)*np.clip((12*R-r-(u/w)**2*5*R)/(1.6*R),0,1)*np.clip((w*.88-abs(u))/(6*R),0,1)*np.clip(g/(9*R),0,1); gp=1-.13*np.exp(-((np.mod(u/R+6,12)-6)/.8)**2); tc=np.array([.47,.66,.82],np.float32)*((1-.4*(u/w)**2)*(.60+.40*np.clip(r/(7*R),0,1))*gp)[...,None]; c=c*(1-th[...,None])+tc*th[...,None]; c*=(.5+.5*np.clip(1-abs(u/w)**3,0,1))[...,None]; im=im*(1-m[...,None])+c*m[...,None]
     bs=(Y+body*1.6*R*np.sin(t*1.7)).astype(np.float32); bk=cv2.remap(PLATE,X,bs,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); k_=np.clip((Y-T((0,560))[1])/(60*R),0,1)[...,None]; ha=np.maximum(ha,k_); im=bk*(1-ha)+im*ha
-    fl=CR*np.clip(im.max(-1)*1.5-.15,0,1); im=im*(1+.22*(fl*np.sin(t*3.1+PH*3))[...,None]); return np.clip(im*(1-MIC)+F0*MIC,0,1)
+    fl=CR*np.clip(im.max(-1)*1.5-.15,0,1); im=im*(1+.22*(fl*np.sin(t*3.1+PH))[...,None]); return np.clip(im*(1-MIC)+F0*MIC,0,1)
