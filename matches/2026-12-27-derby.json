@@ -1,0 +1,21 @@
+{
+  "title": "גביע המדינה · דרבי תל אביב",
+  "teams": ["הפועל תל אביב", "מכבי תל אביב"],
+  "final": [4, 2],
+  "hook": ["6 גולים", "בדרבי אחד!"],
+  "goals": [
+    {"team": 0, "label": "סתיו טוריאל פותח"},
+    {"team": 0, "label": "דניאל דאפה מכפיל"},
+    {"team": 1, "label": "מכבי מצמקת"},
+    {"team": 1, "label": "שוויון!", "hot": true},
+    {"team": 0, "label": "דורון ליידנר!", "hot": true},
+    {"team": 0, "label": "אלטמן, תוספת הזמן", "hot": true}
+  ],
+  "question": ["מה הכריע?", "ההתקפה", "ההגנה"],
+  "sources": [
+    "https://www.haaretz.co.il/sport/israel-soccer/2026-12-27/ty-article/000001a2-b8d9-da91-afeb-f8df082a0000",
+    "https://sports.walla.co.il/item/3880716",
+    "https://www.ynet.co.il/news/article/ryvt6jkz7e"
+  ],
+  "notes": "דקות הגולים ושמות הכובשים של מכבי לא נכנסו: המקורות חלוקים."
+}
