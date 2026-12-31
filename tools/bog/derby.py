@@ -78,6 +78,15 @@ def bd(t):
     n=[g for g in G if g[0]<=t]; sc=(sum(g[1]==0 for g in n),sum(g[1]==1 for g in n)); last=n[-1] if n else None; age=t-last[0] if last else 9; fin=t>=24.6
     return board(sc,last[2] if last and age<2.6 else "",last[1] if last else 0,round(max(0,1-age/.9),2) if last else 0,fin),min(1,(t-6.5)/.15 if t<18 else (t-18.26)/.12),age
 SH=[(0,3.33,1150,1085,1),(3.33,8.58,1440,1400,0),(8.58,15.35,1400,1440,0),(15.35,18.26,1120,1050,1),(18.26,24.6,1440,1375,0),(24.6,27.95,1375,1360,0),(27.95,33.6,1160,1040,1)]
+# 3D goal shot (goal3d.py), folder of frames in GOAL3D: (goal time, mirrored, zoom). An illustration, not the real goal.
+SHOT=[(6.72,0,1.0),(13.70,1,1.10),(23.10,0,1.22)] if os.environ.get("GOAL3D") else []
+def shot(t):
+    for g,mir,z in SHOT:
+        if g-.50<=t<g+.85:
+            f=cv2.imread(os.path.join(os.environ["GOAL3D"],"%04d.png"%(30+round((t-g)*FPS)))).astype(np.float32)/255.; f=f[:,::-1] if mir else f
+            z*=1+.05*(t-g)+(.05*np.exp(-(t-g)*9) if t>=g else 0); s=2*z; bx=540*(.27 if mir else .73); x0=np.clip(bx-270/z,0,540-540/z); y0=0
+            f=cv2.warpAffine(f,np.float32([[s,0,-x0*s],[0,s,-y0*s]]),(1080,1920),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+            f=np.clip(f,0,1)**.86; gl=cv2.GaussianBlur(cv2.resize(np.clip(f-.72,0,1),(135,240)),(0,0),8); f=f+cv2.resize(gl,(1080,1920))*.9; l=f.mean(-1,keepdims=True); return (l+(f-l)*1.22)*np.array([.97,1.0,1.05],np.float32)
 vg=None
 def one(i):
     global vg
@@ -85,12 +94,14 @@ def one(i):
     br=1.5*env(t,-.3,2.1)-.6*env(t,2.55,3.3,.1)+.7*env(t,6.7,8.5)-.6*env(t,8.6,10.4)+1.*env(t,13.3,15.3)+1.8*env(t,16.3,17.5,.12)-.7*env(t,17.55,18.3,.1)+.8*env(t,19.5,21.4)+1.2*env(t,22.7,24.5)+.9*env(t,26,27.1)+1.4*env(t,30.8,33.6)
     nod=.8*env(t,2.62,3.0,.12)+.6*env(t,7.2,7.6,.15)+.6*env(t,8,8.4,.15)-.5*env(t,10.5,11.6)+.6*env(t,13.75,14.2,.15)-.7*env(t,16.3,17.4)+.8*env(t,17.65,18.1,.12)+.7*env(t,23.1,23.6,.13)+.5*env(t,25.3,25.8,.15)-.5*env(t,30.9,33.6)
     gz=1.*env(t,16.62,17.45,.09)+.8*env(t,26.4,27.15,.1); sm=.9*env(t,16.7,17.5)+.9*env(t,27.1,28.1)+1.1*env(t,31.9,34,.4)-.35*env(t,24.6,25.9)
-    f=bog.frame(t,o=float(O_[i]),wide=float(C_[i]),b=float(bl[i]),sm=sm,br=(br,br*.4),nod=nod,gaze=gz)
+    f=shot(t); hit=f is not None
+    if not hit: f=bog.frame(t,o=float(O_[i]),wide=float(C_[i]),b=float(bl[i]),sm=sm,br=(br,br*.4),nod=nod,gaze=gz)
     a,b,w0,w1,tight=[s for s in SH if s[0]<=t][-1]; p=np.clip((t-a)/(b-a),0,1); w=w0+(w1-w0)*p; s=1080/w
     for g in G:
         if 0<=t-g[0]<.25: s*=1+.035*np.sin(np.pi*(t-g[0])/.25)                      # small kick on a goal
-    w=1080/s; h=w*16/9; cx=(735 if tight else 760); x0=np.clip(cx-w/2,0,bog.W-w); y0=np.clip((562-150/s) if tight else (562-425/s),0,bog.H-h); M=np.float32([[s,0,-x0*s],[0,s,-y0*s]]); f=cv2.warpAffine(f,M,(1080,1920),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
-    gl=cv2.GaussianBlur(cv2.resize(np.clip(f-.72,0,1),(135,240)),(0,0),7); f=f+cv2.resize(gl,(1080,1920))*.40; l=f.mean(-1,keepdims=True); f=(l+(f-l)*.90)*np.array([1.10,1.015,.945],np.float32)
+    if not hit:
+        w=1080/s; h=w*16/9; cx=(735 if tight else 760); x0=np.clip(cx-w/2,0,bog.W-w); y0=np.clip((562-150/s) if tight else (562-425/s),0,bog.H-h); M=np.float32([[s,0,-x0*s],[0,s,-y0*s]]); f=cv2.warpAffine(f,M,(1080,1920),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+        gl=cv2.GaussianBlur(cv2.resize(np.clip(f-.72,0,1),(135,240)),(0,0),7); f=f+cv2.resize(gl,(1080,1920))*.40; l=f.mean(-1,keepdims=True); f=(l+(f-l)*.90)*np.array([1.10,1.015,.945],np.float32)
     if vg is None: yy,xx=np.mgrid[0:1920,0:1080]; vg=((1-.30*np.clip(((xx-540)/760.)**2+((yy-860)/1250.)**2-.25,0,1))*(1-.35*np.exp(-((yy-1370)/230.)**2))).astype(np.float32)[...,None]
     f=np.clip(f*vg,0,1); f=np.clip(f+(f-cv2.GaussianBlur(f,(0,0),1.6))*.12,0,1)
     def lay(k,y,x=0):
